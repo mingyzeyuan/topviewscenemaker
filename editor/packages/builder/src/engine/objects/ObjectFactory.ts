@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import * as THREE from 'three'
 import type { DraftNode } from '../../contract/types'
 import { propMediaRef, resolvedMediaUrl } from '../io/mediaRefs'
@@ -6,6 +7,8 @@ import { buildCameraInstance } from './CameraObject'
 import { buildCharacterInstance } from './CharacterObject'
 import { buildPrimitiveInstance } from './PrimitiveObject'
 import { attachProp } from './PropObject'
+import { buildGroupInstance } from './GroupObject'
+import { adoptChildren, attachToParentGroup, releaseChildren } from './groupParenting'
 import { buildPathInstance, removePathNode, type PathViewHost } from './PathObject'
 import type { StageGraph } from './graph'
 
@@ -36,6 +39,7 @@ export function hasNode(graph: StageGraph, nodeId: string): boolean {
     graph.cameras.has(nodeId) ||
     graph.characters.has(nodeId) ||
     graph.props.has(nodeId) ||
+    graph.groups.has(nodeId) ||
     graph.primitives.has(nodeId) ||
     graph.pathNodes.has(nodeId)
   )
@@ -58,7 +62,7 @@ export function removeNode(graph: StageGraph, nodeId: string): void {
   }
   const prop = graph.props.get(nodeId)
   if (prop) {
-    graph.scene.remove(prop)
+    prop.removeFromParent()
     // 道具 geometry / 贴图来自 AssetLoader 模板，只有 attachProp 克隆的材质归实例所有。
     disposeOwnedObject(prop, false)
     graph.props.delete(nodeId)
@@ -71,6 +75,7 @@ export function removeNode(graph: StageGraph, nodeId: string): void {
   }
   const group = graph.groups.get(nodeId)
   if (group) {
+    releaseChildren(graph, nodeId)
     group.removeFromParent()
     graph.groups.delete(nodeId)
   }
@@ -103,6 +108,17 @@ export async function addRuntimeNode(
   if (node.type === 'primitive') {
     graph.nodeById.set(node.id, node)
     buildPrimitiveInstance(graph, node)
+    const mesh = graph.primitives.get(node.id)
+    if (mesh) attachToParentGroup(graph, node, mesh)
+    return true
+  }
+  // Topview Director D-10: a runtime group joins its parent group and adopts children added before it.
+  if (node.type === 'group') {
+    graph.nodeById.set(node.id, node)
+    buildGroupInstance(graph, node)
+    const group = graph.groups.get(node.id)
+    if (group) attachToParentGroup(graph, node, group)
+    adoptChildren(graph, node.id)
     return true
   }
   if (node.type === 'prop') {
@@ -152,6 +168,8 @@ async function addPropFromUrl(
   if (!graph.doc) return false
   try {
     attachProp(graph, n, await loader.loadPropTemplate(url))
+    const root = graph.props.get(n.id)
+    if (root) attachToParentGroup(graph, n, root)
     return true
   } catch (e) {
     console.warn(`[Stage] 道具加载失败 ${url}`, e)

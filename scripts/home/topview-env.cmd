@@ -1,0 +1,11 @@
+@rem Topview Director: environment for the @HOME@ install (written by scripts/home/deploy.py; the only place the paths live)
+set "TOPVIEW_HOME=@HOME@"
+set "TOPVIEW3D_HOME=%TOPVIEW_HOME%"
+set "TOPVIEW3D_RUNTIME=packaged"
+set "TOPVIEW3D_DRAFTS_DIR=%TOPVIEW_HOME%\cache\studio\drafts"
+set "TOPVIEW3D_PYTHON=%TOPVIEW_HOME%\app\venv\Scripts\python.exe"
+set "TOPVIEW3D_BUILTIN_ASSETS=%TOPVIEW_HOME%\app\venv\Lib\site-packages\topview_3d_cli\_runtime\builtin-assets"
+set "TOPVIEW3D_NODE=%ProgramFiles%\nodejs\node.exe"
+set "PLAYWRIGHT_BROWSERS_PATH=%TOPVIEW_HOME%\cache\ms-playwright"
+set "PYTHONUTF8=1"
+set "NEXT_TELEMETRY_DISABLED=1"

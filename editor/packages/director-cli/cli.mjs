@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { readFileSync } from 'node:fs'
 import { bakeCameraMotion, evaluateDocumentFrames, validateDirectorDocument } from './evaluate.mjs'
 import { applyEditSequenceOps } from './editSequence.mjs'
@@ -9,7 +10,7 @@ const command = process.argv[2]
 const inputPath = command === 'browser' ? undefined : process.argv[3]
 if (!command || (command === 'browser' && process.argv[3] !== 'ensure')
   || (command !== 'browser' && command !== 'list-camera-presets' && !inputPath)) {
-  process.stderr.write('usage: node cli.mjs bake|evaluate|evaluate-plan|inspect-nodes|apply-library-pose|apply-library-poses|render-frames|validate|edit-sequence|apply-intent|apply-intents|list-camera-presets <payload.json> | browser ensure [--with-deps]\n')
+  process.stderr.write('usage: node cli.mjs bake|evaluate|evaluate-plan|inspect-nodes|apply-library-pose|apply-library-poses|render-frames|director-review|director-export|export-join|director|validate|edit-sequence|apply-intent|apply-intents|list-camera-presets <payload.json> | browser ensure [--with-deps]\n')
   process.exit(2)
 }
 
@@ -37,6 +38,11 @@ const handlers = {
     const { renderFrames } = await import('./render.mjs')
     return renderFrames(body)
   },
+  'director-review': async () => (await import('./directorReview.mjs')).runDirectorReview(body),
+  'director-export': async () => (await import('./directorExport.mjs')).runDirectorExport(body),
+  'export-join': async () => (await import('./directorExport.mjs')).runExportJoin(body),
+  director: async () => (await import('./director.mjs')).runDirector(body),
+  'model-probe': async () => (await import('./modelProbe.mjs')).runModelProbe(body),
 }
 
 if (!handlers[command]) {

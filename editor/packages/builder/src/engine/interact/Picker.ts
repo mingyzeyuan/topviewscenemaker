@@ -1,6 +1,15 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import * as THREE from 'three'
+import { isPickLocked } from '../../evaluate/director/studio/lock'
 import { EDITOR_LAYER } from '../core/Layers'
 import type { StageGraph } from '../objects/graph'
+
+// Topview Director (Phase 5.1 D-01, D-02): locked nodes and nodes under a locked group never win a pick, so the
+// nearest unlocked hit behind them does (click-through), or nothing. Target picks (place on, look at) pass
+// `includeLocked` so a locked set piece can still be the target (Phase 10 gate); hidden nodes never win.
+function lockLookup(graph: StageGraph) {
+  return (k: string) => graph.nodeById.get(k) ?? graph.doc?.content.nodes.find((n) => n.id === k)
+}
 
 export function ndcFromClient(
   canvas: HTMLCanvasElement,
@@ -21,7 +30,12 @@ export class Picker {
 
   private get camera(): THREE.Camera { return typeof this.source === 'function' ? this.source() : this.source }
 
-  pickNodeHit(graph: StageGraph, ndcX: number, ndcY: number): { id: string; dist: number } | null {
+  pickNodeHit(
+    graph: StageGraph,
+    ndcX: number,
+    ndcY: number,
+    opts?: { includeLocked?: boolean },
+  ): { id: string; dist: number } | null {
     this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera)
     // 分组自己没有网格，可见的是挂在它下面的图元。父节点只表示编组，
     // 点中的仍是这一块本身；滤掉 parentId 会让 agent 编进组里的模型点不中。
@@ -30,10 +44,11 @@ export class Picker {
       ...[...graph.props.entries()],
       ...graph.primitives.entries(),
     ]
+    const lookup = lockLookup(graph)
     let best: { id: string; dist: number } | null = null
     for (const [id, obj] of targets) {
-      const node = graph.nodeById.get(id) ?? graph.doc?.content.nodes.find((n) => n.id === id)
-      if (node?.visible === false) continue
+      const node = lookup(id)
+      if (node?.visible === false || (!opts?.includeLocked && isPickLocked(lookup, id))) continue
       const hits = this.raycaster.intersectObject(obj, true)
       if (hits.length > 0 && (!best || hits[0].distance < best.dist)) {
         best = { id, dist: hits[0].distance }
@@ -51,9 +66,11 @@ export class Picker {
     this.raycaster.layers.set(EDITOR_LAYER)
     const prevThreshold = this.raycaster.params.Line?.threshold ?? 1
     this.raycaster.params.Line = { ...this.raycaster.params.Line, threshold: 0.15 }
+    const lookup = lockLookup(graph)
     let best: { id: string; dist: number } | null = null
     for (const [id, cam] of graph.cameras) {
       if (!cam.gizmo.group.visible) continue
+      if (isPickLocked(lookup, id)) continue
       const hits = this.raycaster.intersectObjects(cam.gizmo.pickTargets, true)
       if (hits.length > 0 && (!best || hits[0].distance < best.dist)) {
         best = { id, dist: hits[0].distance }

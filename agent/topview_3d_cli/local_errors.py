@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Stable error codes and exit codes of the local ``topview-3d-cli`` CLI.
 
 Keep this table in sync with ``docs/topview-3d-cli.md``; ``test_local_cli`` enforces it.
@@ -16,7 +17,7 @@ ERROR_CODES: dict[str, tuple[int, str]] = {
     "USAGE_INVALID": (2, "Unknown command, missing argument or bad option."),
     "PROJECT_NOT_INITIALIZED": (2, "The directory has no .topview-3d project; run `project init`."),
     "PROJECT_EXISTS": (2, "`project init` target already contains a project; pass --force to replace it."),
-    "PROJECT_ADOPT_INVALID": (2, "`project adopt` body must be a JSON object with document and/or fcurves."),
+    "PROJECT_ADOPT_INVALID": (2, "`project adopt` body must be a JSON object with document and/or fcurves, plus an optional base {document, fcurves} with an integer baseSequence."),
     "OPERATIONS_NOT_FOUND": (2, "The operations file does not exist."),
     "OPERATIONS_JSON_INVALID": (2, "The operations file is not JSON or not an operation batch."),
     "RENDER_PAYLOAD_INVALID": (2, "The render payload is not a JSON object of frames/width/height/cameraNodeId/publicAssetBase."),
@@ -40,6 +41,45 @@ ERROR_CODES: dict[str, tuple[int, str]] = {
     "GENERATION_NOT_FOUND": (2, "No such generation in .topview-3d/generations."),
     "BOM_CHECKPOINT_INVALID": (2, "`bom checkpoint` patch fails its schema or repeats/conflicts ids."),
     "BOM_TOO_LARGE": (2, "The merged BOM would exceed 64 KiB."),
+    "HISTORY_NOT_FOUND": (2, "`project restore` names no record in .topview-3d/history.json."),
+    # Director authoring (nothing is written)
+    "DIRECTOR_EDIT_INVALID": (2, "A director spec or flag value is invalid (time, enum, field or id); details.index names the edit."),
+    "DIRECTOR_TARGET_NOT_FOUND": (2, "A name or id names no node of the needed type (character, camera, target)."),
+    "DIRECTOR_TARGET_AMBIGUOUS": (2, "A name matches more than one node; use the node id (details.candidates)."),
+    "DIRECTOR_STRUCTURE_INVALID": (2, "The edit would add structural errors: cut gap/overlap, missing camera, out-of-range frame, lane overlap (details.issues)."),
+    "DIRECTOR_CUT_NOT_FOUND": (2, "No cut with that id in the active cut sequence."),
+    "DIRECTOR_LINE_NOT_FOUND": (2, "No script segment with that id."),
+    "DIRECTOR_PATH_NOT_FOUND": (2, "The character has no waypoint path."),
+    "DIRECTOR_NO_CUTS": (2, "`director review` and `director export` need a scene with cuts in the active cut list."),
+    "DIRECTOR_MOVE_SUBJECT_REQUIRED": (2, "pan (without --aim), track (without --metres) and follow need a subject: --subject or a camera framed with `director frame`."),
+    "DIRECTOR_FRAME_INVALID": (2, "`director frame` request cannot be solved (subject equals --over, two subjects with --over, subjects at the same spot)."),
+    # Topview Director Phase 4: export, references
+    "EXPORT_CUT_TOO_LONG": (2, "A cut is longer than the segment maximum; split it in the cut list (`director cut`) or raise `--max` up to the profile limit. Export never splits a cut."),
+    "EXPORT_SCENE_TOO_LONG": (2, "With `--group scene` the whole cut sequence must fit one segment; raise `--max` up to the profile limit or use `--group cuts`."),
+    "EXPORT_PROFILE_INVALID": (2, "Unknown renderer profile, `--max` outside the profile's range, or a bad `--short-side`, `--lang` or `--prompt-style`."),
+    "EXPORT_FPS_UNSUPPORTED": (2, "The scene fps differs from the renderer profile's fps (H3: 24)."),
+    "EXPORT_REFS_OVER_LIMIT": (2, "A segment needs more reference images than the renderer profile allows (H3: 9)."),
+    "EXPORT_EXISTS": (2, "An export with this `--name` already exists."),
+    "EXPORT_ENCODER_UNAVAILABLE": (1, "The browser cannot encode H.264 video, so no whitebox was written."),
+    "DIRECTOR_REF_IMAGE_INVALID": (2, "The reference image is missing, unreadable, not PNG/JPEG/WebP, or larger than 25 MB."),
+    "DIRECTOR_REF_NOT_FOUND": (2, "The node or scene has no such reference binding."),
+    # Topview Director Phase 8: settings
+    "SETTINGS_INVALID": (2, "TOPVIEW3D_HOME/settings.json is not JSON, not an object, has no integer version 1, or a folder value is not a string."),
+    "SETTINGS_HOME_UNSET": (2, "`settings set` needs TOPVIEW3D_HOME (the folder that holds settings.json)."),
+    "SETTINGS_FOLDER_INVALID": (2, "A `settings set` folder is empty, a network path, not on a local drive, inside <home>/app, the home itself, the same as another folder, or cannot be created or written (details.name, details.reason)."),
+    "PROJECT_NAME_INVALID": (2, "`project init <name>`: the name is not a usable folder name (empty, over 100 characters, a reserved device name, starts with . or -, ends with . or a space, or has a character Windows refuses; details.name)."),
+    # Topview Director Phase 9: scene templates
+    "TEMPLATES_FOLDER_UNSET": (2, "No templates folder: neither TOPVIEW3D_HOME (settings.json) nor TOPVIEW3D_TEMPLATES_DIR is set."),
+    "TEMPLATE_NAME_INVALID": (2, "The template name is not a usable folder name (same rule as PROJECT_NAME_INVALID; details.name)."),
+    "TEMPLATE_NOT_FOUND": (2, "No template with that name in the templates folder (details.name)."),
+    "TEMPLATE_EXISTS": (1, "A template with that name exists; pass --overwrite (the old one goes to <templates>/.backup) (details.name, details.path)."),
+    "TEMPLATE_INVALID": (1, "template.json or the template asset manifest is unreadable, has the wrong format or version, names a file outside the template, or a file is missing (details.name, details.reason)."),
+    "TEMPLATE_EMPTY": (2, "The project has no props, primitives or groups to save as a template."),
+    # Topview Director Phase 10: model library
+    "LIBRARY_FOLDER_UNSET": (2, "No library folder: neither TOPVIEW3D_HOME (settings.json) nor TOPVIEW3D_LIBRARY_DIR is set."),
+    "LIBRARY_MODEL_NOT_FOUND": (2, "No library model with that id (details.id)."),
+    "LIBRARY_MODEL_IN_USE": (1, "`library delete` refused: projects still use the model (details.projects: projectId, root, name, nodes)."),
+    "LIBRARY_NAME_INVALID": (2, "--name or --category is empty after trimming, over 100 characters or has control characters (details.field)."),
     # Operation shape (nothing is applied)
     "INVALID_DIRECTOR_BATCH": (2, "Batch must contain 1..64 operations."),
     "INVALID_DIRECTOR_OPERATION": (2, "Operation is not an object or has a bad baseSequence/expectedEntityVersion."),
@@ -68,9 +108,12 @@ ERROR_CODES: dict[str, tuple[int, str]] = {
     "DIRECTOR_LAST_CAMERA_REQUIRED": (1, "The last camera cannot be deleted."),
     "DIRECTOR_DELETE_CHILDREN_FIRST": (1, "Delete the node's children first."),
     "DIRECTOR_DELETE_TOO_MANY_DEPENDENCIES": (1, "Cascading delete would exceed one 64-operation batch."),
+    "DIRECTOR_SCRIPT_CONFLICT": (1, "A scene script would take over a path, line, cut or sequence it does not own."),
+    "DIRECTOR_CAMERA_LOCKED": (1, "The camera is locked in Studio; `director frame` and `director move` do not change locked cameras (unlock it in Studio or with `director lock --node <camera> --unlock`)."),
     # Project state and runtime
     "PROJECT_JSON_INVALID": (1, "A project state file is corrupt."),
     "PROJECT_FORMAT_UNSUPPORTED": (1, "The project was written by a newer CLI (schemaVersion too high)."),
+    "PROJECT_LOCKED": (1, "Another topview-3d-cli process held the project write lock for 30 s; retry."),
     "DOCUMENT_INVALID": (1, "`document validate` found schema errors or references to missing nodes."),
     "BUILDER_PACKAGE_UNREADABLE": (1, "editor/packages/builder/package.json is missing or has no version."),
     "ASSET_MANIFEST_INVALID": (1, "An asset manifest is corrupt or lists a path outside its root."),
@@ -96,6 +139,15 @@ ERROR_CODES: dict[str, tuple[int, str]] = {
     "STUDIO_START_FAILED": (1, "Node started Studio, but it did not list this project on port 3002."),
     "STUDIO_PROJECT_MISSING": (1, "Studio is already running on port 3002 without this project; stop it and retry."),
     "INTERNAL_ERROR": (1, "Unexpected failure; the message carries the exception."),
+    # Director bridge (WSL wrapper and Studio /api/cli route)
+    "BRIDGE_UNAVAILABLE": (1, "The WSL wrapper cannot reach the Studio bridge (Studio not running on Windows, or not bound to the WSL network yet)."),
+    "BRIDGE_UNAUTHORIZED": (1, "The bridge rejected the request: missing or wrong token."),
+    "BRIDGE_FORBIDDEN": (1, "The bridge refused the caller: not loopback or the WSL network, or a foreign Host header."),
+    "BRIDGE_REQUEST_INVALID": (2, "The bridge request is not POST {args: string[], cwd?, stdin?, timeoutMs?} on /api/cli."),
+    "BRIDGE_PATH_UNMAPPABLE": (2, "A path argument or the working directory is outside /mnt/<drive> and cannot be mapped to Windows."),
+    "BRIDGE_TIMEOUT": (1, "The CLI run exceeded the bridge timeout and was killed."),
+    "BRIDGE_OUTPUT_TOO_LARGE": (1, "The CLI wrote more than 64 MiB to stdout or stderr; the run was killed."),
+    "BRIDGE_SPAWN_FAILED": (1, "The Studio server could not start the Windows CLI."),
 }
 
 

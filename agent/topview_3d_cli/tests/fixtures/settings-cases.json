@@ -1,0 +1,103 @@
+[
+  {
+    "name": "no home: legacy folders",
+    "env": {},
+    "home": false,
+    "file": null,
+    "expect": {
+      "projects": {"path": null, "source": "unset"},
+      "exports": {"path": null, "source": "unset"},
+      "inbox": {"path": null, "source": "unset"},
+      "templates": {"path": null, "source": "unset"},
+      "library": {"path": null, "source": "unset"},
+      "cache": {"path": null, "source": "default"}
+    }
+  },
+  {
+    "name": "home without settings.json: home defaults",
+    "env": {},
+    "home": true,
+    "file": null,
+    "expect": {
+      "projects": {"path": "{home}/projects", "source": "default"},
+      "exports": {"path": "{home}/exports", "source": "default"},
+      "inbox": {"path": "{home}/inbox", "source": "default"},
+      "templates": {"path": "{home}/templates", "source": "default"},
+      "library": {"path": "{home}/library", "source": "default"},
+      "cache": {"path": "{home}/cache", "source": "default"}
+    }
+  },
+  {
+    "name": "absolute value",
+    "env": {},
+    "home": true,
+    "file": {"version": 1, "exports": "{tmp}/elsewhere/exports"},
+    "expect": {
+      "exports": {"path": "{tmp}/elsewhere/exports", "source": "settings"},
+      "inbox": {"path": "{home}/inbox", "source": "default"}
+    }
+  },
+  {
+    "name": "home-relative value",
+    "env": {},
+    "home": true,
+    "file": {"version": 1, "exports": "out", "cache": "cache2"},
+    "expect": {
+      "exports": {"path": "{home}/out", "source": "settings"},
+      "cache": {"path": "{home}/cache2", "source": "settings"}
+    }
+  },
+  {
+    "name": "env wins over the file",
+    "env": {"TOPVIEW3D_EXPORTS_DIR": "{tmp}/from-env"},
+    "home": true,
+    "file": {"version": 1, "exports": "out"},
+    "expect": {
+      "exports": {"path": "{tmp}/from-env", "source": "env"},
+      "projects": {"path": "{home}/projects", "source": "default"}
+    }
+  },
+  {
+    "name": "newer version is refused",
+    "env": {},
+    "home": true,
+    "file": {"version": 2, "exports": "out"},
+    "expect": {
+      "exports": {"error": "SETTINGS_INVALID"},
+      "cache": {"path": "{home}/cache", "source": "default"}
+    }
+  },
+  {
+    "name": "folder value that is not a string",
+    "env": {},
+    "home": true,
+    "file": {"version": 1, "inbox": 5},
+    "expect": {
+      "inbox": {"error": "SETTINGS_INVALID"},
+      "projects": {"error": "SETTINGS_INVALID"}
+    }
+  },
+  {
+    "name": "missing version",
+    "env": {},
+    "home": true,
+    "file": {"exports": "out"},
+    "expect": {
+      "exports": {"error": "SETTINGS_INVALID"}
+    }
+  },
+  {
+    "name": "bad JSON: cache still resolves",
+    "env": {},
+    "home": true,
+    "file": "{\"version\": 1, \"exports\": ",
+    "expect": {
+      "projects": {"error": "SETTINGS_INVALID"},
+      "exports": {"error": "SETTINGS_INVALID"},
+      "inbox": {"error": "SETTINGS_INVALID"},
+      "templates": {"error": "SETTINGS_INVALID"},
+      "library": {"error": "SETTINGS_INVALID"},
+      "cache": {"path": "{home}/cache", "source": "default"}
+    }
+  }
+]

@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 // 字段与 docs/draft-format.md / contract/types.ts 一一对应。
 // 真实草稿常带额外字段，对象一律 passthrough。schema 显式标 DirectorDocument，
 // 避免 z.infer 把嵌套 passthrough 展成超长类型，撑爆 tsup dts。
@@ -110,6 +111,45 @@ const pathMotionClipSchema = z.object({
   derivedSource: z.unknown().optional(),
 }).passthrough()
 
+// Topview Director clips: structure only (types, integer frames, enums). Semantic rules (empty text,
+// overlaps, waypoint order) live in report-only validators so Studio autosave of transient states never
+// fails adopt; zod-to-json-schema also drops .refine, which would make TS and Python disagree.
+const frameSchema = z.number().int().nonnegative()
+
+const waypointFacingSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('node'), nodeId: z.string().min(1) }).passthrough(),
+  z.object({ kind: z.literal('angle'), yaw: z.number() }).passthrough(),
+])
+
+const waypointSchema = z.object({
+  id: z.string().min(1),
+  x: z.number(),
+  z: z.number(),
+  frame: frameSchema,
+  wait: frameSchema.optional(),
+  facing: waypointFacingSchema.optional(),
+}).passthrough()
+
+const waypointPathClipSchema = z.object({
+  id: z.string().min(1),
+  target: nodeRefSchema,
+  frameStart: frameSchema,
+  frameEnd: frameSchema,
+  startFacing: waypointFacingSchema.optional(),
+  waypoints: z.array(waypointSchema),
+}).passthrough()
+
+const scriptClipSchema = z.object({
+  id: z.string().min(1),
+  target: nodeRefSchema,
+  kind: z.enum(['action', 'dialogue']),
+  text: z.string(),
+  frameStart: frameSchema,
+  frameEnd: frameSchema,
+  tone: z.string().optional(),
+  addressee: z.string().optional(),
+}).passthrough()
+
 const editSequenceClipSchema = z.object({
   id: z.string().min(1),
   cameraNodeId: z.string().min(1),
@@ -147,6 +187,8 @@ const timelineSchema = z.object({
     motionTransitions: z.array(z.unknown()).optional(),
     motionClips: z.array(motionClipSchema),
     pathMotionClips: z.array(pathMotionClipSchema),
+    scriptClips: z.array(scriptClipSchema).optional(),
+    waypointPathClips: z.array(waypointPathClipSchema).optional(),
   }).passthrough(),
 }).passthrough()
 

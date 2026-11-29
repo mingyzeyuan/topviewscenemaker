@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 export {
   evaluateFrame,
   createFrameSnapshot,
@@ -114,3 +115,8 @@ export type {
   SetDistanceIntent,
   PatchTransformIntent,
 } from './studioIntents'
+// Topview Director (additive): director pure layer, frame-range helpers, director contract types.
+export * from './director'
+export { frameCount, containsFrame, rangesOverlap, promptSeconds, formatPromptSeconds, formatPromptRange } from './frameRange'
+export type { FrameRange } from './frameRange'
+export type { ScriptClip, WaypointPathClip, PathWaypoint, WaypointFacing } from '../contract/types'

@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { makeEmptyDraft } from '../../contract/emptyDraft'
@@ -175,7 +176,8 @@ test('placeNodeOnSupport 拒绝放到自己上方', () => {
   assert.equal(session.placeNodeOnSupport('cup', 'cup'), 'same-node')
 })
 
-test('点选承托物后把对象放到其上方，点自身或锁定对象则继续点选', () => {
+// Topview Director (Phase 10 gate): a locked support is a valid target (was: picking continues).
+test('点选承托物后把对象放到其上方，点自身则继续点选，锁定对象也可承托', () => {
   const { doc, session } = sessionWithProps()
   const locked = propNode('locked', 2, 0, 0)
   locked.locked = true
@@ -184,8 +186,6 @@ test('点选承托物后把对象放到其上方，点自身或锁定对象则�
   assert.equal(session.placeOnSupportPickingId, 'cup')
   assert.equal(session.pathApplyPickingId, null)
   session.select({ kind: 'node', nodeId: 'cup', nodeIds: ['cup'] })
-  assert.equal(session.placeOnSupportPickingId, 'cup')
-  session.select({ kind: 'node', nodeId: 'locked', nodeIds: ['locked'] })
   assert.equal(session.placeOnSupportPickingId, 'cup')
   session.cancelPlaceOnSupportPick()
   assert.equal(session.placeOnSupportPickingId, null)
@@ -197,6 +197,17 @@ test('点选承托物后把对象放到其上方，点自身或锁定对象则�
     y: 1.5,
     z: 0,
   })
+  const fresh = sessionWithProps()
+  fresh.doc.content.nodes.push(locked)
+  fresh.session.beginPlaceOnSupportPick('cup')
+  fresh.session.select({ kind: 'node', nodeId: 'locked', nodeIds: ['locked'] })
+  assert.equal(fresh.session.placeOnSupportPickingId, null)
+  const cup = fresh.doc.content.nodes.find((n) => n.id === 'cup')
+  assert.notDeepEqual(cup?.transform.position, { x: 4, y: 3, z: 1 })
+  assert.ok(!cup?.locked)
+  const support = fresh.doc.content.nodes.find((n) => n.id === 'locked')
+  assert.equal(support?.locked, true)
+  assert.deepEqual(support?.transform.position, { x: 2, y: 0, z: 0 })
 })
 
 function bindCup(doc: DirectorDocument) {

@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Director operation engine shared by the local CLI and the local agent backend.
 
 State is kept as separate entities, exactly like the live-operation service
@@ -37,6 +38,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable
 
 from topview_3d_cli.director_document import (
+    CLIP_ARRAYS,
     DIRECTOR_DOCUMENT_TYPE,
     empty_director_document,
     fcurve_node_id,
@@ -60,11 +62,6 @@ PUBLIC_KINDS = frozenset({
     "director.clip.upsert", "director.clip.delete",
     "director.fcurves.set", "director.fcurves.delete",
 })
-CLIP_ARRAYS = {
-    "cameraMotion": "cameraMotionClips",
-    "motion": "motionClips",
-    "pathMotion": "pathMotionClips",
-}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 _KIND = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _FCURVES_ENTITY = re.compile(r"^fcurves__[A-Za-z0-9_-]+$")
@@ -356,9 +353,8 @@ class DirectorStore:
             issues += [{"entityId": entity_id, "field": name, "ref": ref}
                        for name, ref in _node_refs(entity.state) if ref not in live_nodes]
         for entity_id, entity in self._live(DIRECTOR_CLIP):
-            ref = _clip_target(entity.state)
-            if ref and ref not in live_nodes:
-                issues.append({"entityId": entity_id, "field": "target.nodeId", "ref": ref})
+            issues += [{"entityId": entity_id, "field": name, "ref": ref}
+                       for name, ref in _clip_refs(entity.state) if ref not in live_nodes]
         for entity_id, _ in self._live(DIRECTOR_FCURVES):
             node_id = entity_id.removeprefix("fcurves__")
             if node_id not in live_nodes:
@@ -599,6 +595,31 @@ def _clip_target(state: Any) -> str | None:
     target = clip.get("target") if isinstance(clip, dict) and isinstance(clip.get("target"), dict) else {}
     node_id = target.get("nodeId")
     return node_id if isinstance(node_id, str) and node_id.strip() else None
+
+
+def _clip_refs(state: Any) -> list[tuple[str, str]]:
+    """Every node a clip points at: target, dialogue addressee, start / waypoint facings of kind node, move subject."""
+    clip = state.get("clip") if isinstance(state, dict) else None
+    if not isinstance(clip, dict):
+        return []
+    refs = []
+    target = _clip_target(state)
+    if target:
+        refs.append(("target.nodeId", target))
+    if isinstance(clip.get("addressee"), str) and clip["addressee"].strip():
+        refs.append(("addressee", clip["addressee"]))
+    director = clip.get("director") if isinstance(clip.get("director"), dict) else {}
+    if isinstance(director.get("subject"), str) and director["subject"].strip():
+        refs.append(("director.subject", director["subject"]))
+    waypoints = clip.get("waypoints") if isinstance(clip.get("waypoints"), list) else []
+    facings = [("startFacing.nodeId", clip.get("startFacing"))] + [
+        (f"waypoints[{index}].facing.nodeId", point.get("facing"))
+        for index, point in enumerate(waypoints) if isinstance(point, dict)]
+    for field_name, facing in facings:
+        if (isinstance(facing, dict) and facing.get("kind") == "node"
+                and isinstance(facing.get("nodeId"), str) and facing["nodeId"].strip()):
+            refs.append((field_name, facing["nodeId"]))
+    return refs
 
 
 def _is_entity_keyed(fcurves: Any) -> bool:

@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 export const PARAM_LABEL: Record<string, string> = {
   durationMs: 'inspector.durationMs',
   distance: 'inspector.distance',
@@ -20,4 +21,5 @@ export { EASINGS, type EasingKind } from '../common/EasingCurveCards'
 export const NODE_DELETE_LABEL: Record<string, string> = {
   prop: 'inspector.deleteProp',
   group: 'inspector.deleteGroup',
+  character: 'inspector.deleteCharacter',
 }

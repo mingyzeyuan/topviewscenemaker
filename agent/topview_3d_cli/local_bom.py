@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """``.topview-3d/bom.json``: the plan / constraint record kept next to the director document."""
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ from topview_3d_cli.bom import (
 )
 from topview_3d_cli.local_errors import LocalProjectError
 from topview_3d_cli.local_project import Project, utc_timestamp, atomic_write_json, base_result, open_project
+from topview_3d_cli.project_lock import project_lock
 
 _CHECKPOINT_CODES = {
     "SCENE_SEQUENCE_CONFLICT": "SCENE_SEQUENCE_CONFLICT",
@@ -78,31 +80,33 @@ def bom_get(directory: str) -> dict[str, Any]:
 
 
 def bom_checkpoint(directory: str, patch: dict[str, Any]) -> dict[str, Any]:
-    project = open_project(directory)
-    current = read_bom(project)
-    try:
-        merged = merge_checkpoint(current, patch, project.store.scene_sequence)
-    except ValueError as exc:
-        prefix = str(exc).split(":", 1)[0]
-        code = _CHECKPOINT_CODES.get(prefix, "BOM_CHECKPOINT_INVALID")
-        message, details = str(exc), None
-        if code == "BOM_REVIEW_EVIDENCE_MISSING":
-            evidence = current.get("verification") or {}
-            details = {"evidenceSceneSequence": evidence.get("sceneSequence"),
-                       "currentSceneSequence": project.store.scene_sequence,
-                       "evidenceStale": bool(evidence.get("stale", True))}
-            message = (f"{message}: the last complete `inspect views` evidence is from sceneSequence "
-                       f"{details['evidenceSceneSequence']}, the project is at {details['currentSceneSequence']}; "
-                       "rerun `inspect views` (any write, including adding or deleting a diagnostic camera, "
-                       "invalidates it)")
-        raise LocalProjectError(code, message, details=details) from exc
-    _check_references(project, patch)
-    merged.pop("observed", None)
-    write_bom(project, merged)
-    merged = read_bom(project)
+    with project_lock(open_project(directory).paths.state):
+        project = open_project(directory)  # re-read under the lock: sceneSequence and bom are current
+        current = read_bom(project)
+        try:
+            merged = merge_checkpoint(current, patch, project.store.scene_sequence)
+        except ValueError as exc:
+            prefix = str(exc).split(":", 1)[0]
+            code = _CHECKPOINT_CODES.get(prefix, "BOM_CHECKPOINT_INVALID")
+            message, details = str(exc), None
+            if code == "BOM_REVIEW_EVIDENCE_MISSING":
+                evidence = current.get("verification") or {}
+                details = {"evidenceSceneSequence": evidence.get("sceneSequence"),
+                           "currentSceneSequence": project.store.scene_sequence,
+                           "evidenceStale": bool(evidence.get("stale", True))}
+                message = (f"{message}: the last complete `inspect views` evidence is from sceneSequence "
+                           f"{details['evidenceSceneSequence']}, the project is at "
+                           f"{details['currentSceneSequence']}; rerun `inspect views` (any write, including adding "
+                           "or deleting a diagnostic camera, invalidates it)")
+            raise LocalProjectError(code, message, details=details) from exc
+        _check_references(project, patch)
+        merged.pop("observed", None)
+        write_bom(project, merged)
+        merged = read_bom(project)
     return {**base_result(project), "path": str(project.paths.bom), "bomRevision": merged["bomRevision"],
             "bom": _with_observed(project, merged)}
 
 
 def record_views(project: Project, result: dict[str, Any]) -> None:
-    write_bom(project, record_runtime_verification(read_bom(project), result))
+    with project_lock(project.paths.state):
+        write_bom(project, record_runtime_verification(read_bom(project), result))

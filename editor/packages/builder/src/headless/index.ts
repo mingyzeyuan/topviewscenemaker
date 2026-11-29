@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { DirectorDocument } from '../contract/types'
 import { FCurveSet } from '../evaluate/curves/FCurveSet'
 import {
@@ -16,6 +17,8 @@ export {
   resolveMediaKey,
 } from '../host/assetKeys'
 export { LIBRARY_ASSET_PREFIX } from '../contract/assetKeyPrefixes'
+export * from './directorVideo'
+export { renderModelCover } from '../engine/io/modelCover'
 
 export interface HeadlessRendererOptions {
   resolveMediaUrl: ResolveMediaUrl

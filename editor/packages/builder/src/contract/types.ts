@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 // 导演草稿（biz/scene3d-director-document）类型定义
 // 坐标系：右手 Y-up、单位米、旋转欧拉角度（度）。时间线帧域，相机曲线毫秒域。
 
@@ -188,6 +189,49 @@ export interface PathMotionClip {
   derivedSource?: any
 }
 
+/** Stop facing: toward a node (tracked every frame) or a fixed yaw in degrees (0 = +Z, 90 = +X, same as rotation.y). */
+export type WaypointFacing = { kind: 'node'; nodeId: string } | { kind: 'angle'; yaw: number }
+
+export interface PathWaypoint {
+  id: string
+  /** Ground-plane position; height comes from the character. */
+  x: number
+  z: number
+  /** Arrival frame (integer, closed storage domain). */
+  frame: number
+  /** Frames to hold after arrival; > 0 makes this waypoint a stop. */
+  wait?: number
+  /** Facing while stopped here (only used at a stop or the final waypoint). */
+  facing?: WaypointFacing
+}
+
+/** One movement path per character. Waypoint 0 is the character's own static position (not stored, D-10/D-11). */
+export interface WaypointPathClip {
+  id: string
+  target: { type: string; nodeId: string }
+  /** Departure from the character's placed position (closed range start). */
+  frameStart: number
+  /** Arrival at the last waypoint. */
+  frameEnd: number
+  /** Facing while standing at the start; default = character's static rotation. */
+  startFacing?: WaypointFacing
+  waypoints: PathWaypoint[]
+}
+
+/** Action or dialogue segment, closed range [frameStart, frameEnd] (D-08). */
+export interface ScriptClip {
+  id: string
+  /** The acting / speaking character. */
+  target: { type: string; nodeId: string }
+  kind: 'action' | 'dialogue'
+  text: string
+  frameStart: number
+  frameEnd: number
+  tone?: string
+  /** Dialogue only: node id of the character spoken to. */
+  addressee?: string
+}
+
 export interface TimelineData {
   version: number
   fps: number
@@ -201,6 +245,10 @@ export interface TimelineData {
     motionTransitions: any[]
     motionClips: MotionClip[]
     pathMotionClips: PathMotionClip[]
+    /** Optional: documents written before Topview Director lack it. */
+    scriptClips?: ScriptClip[]
+    /** Optional: documents written before Topview Director lack it. */
+    waypointPathClips?: WaypointPathClip[]
   }
 }
 

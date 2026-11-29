@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Command line boundary for local Scene3D projects (contract: docs/topview-3d-cli.md)."""
 from __future__ import annotations
 
@@ -12,10 +13,13 @@ import uuid
 from pathlib import Path
 from typing import Any, NoReturn
 
+from topview_3d_cli.chunked_apply import apply_operations_chunked
 from topview_3d_cli.director_document import SCENE3D_OP_ID, new_scene_operation_id
+from topview_3d_cli.director_operations import MAX_BATCH_OPERATIONS
 from topview_3d_cli.director_static import delete_node_operations
 from topview_3d_cli.local_assets import asset_catalog, builtin_asset_root, import_asset, public_asset_entry
 from topview_3d_cli.local_bom import bom_checkpoint, bom_get
+from topview_3d_cli.local_director import director_dispatch, register_director
 from topview_3d_cli.local_catalog import asset_search, asset_show, pose_catalog
 from topview_3d_cli.local_edit import load_spec, node_batch, pose_batch
 from topview_3d_cli.local_generation import generation_list, generation_record, generation_show
@@ -27,13 +31,22 @@ from topview_3d_cli.local_project import (
     apply_operations,
     init_project,
     open_project,
+    project_history,
+    project_restore,
     project_status,
     validate_project_document,
 )
 from topview_3d_cli.local_inspect import evaluate, inspect_nodes, inspect_views, parse_frames
 from topview_3d_cli.local_read import camera_presets, document_view, renders_list, renders_show
 from topview_3d_cli.local_render import render
-from topview_3d_cli.local_studio import open_studio
+from topview_3d_cli.local_settings import (
+    register_settings, resolve_new_project, settings_check, settings_dispatch, settings_home,
+)
+from topview_3d_cli.local_studio import (
+    STUDIO_HOST, STUDIO_PORT, open_studio, register_studio_project, studio_project_id,
+)
+from topview_3d_cli.local_templates import init_from_template, register_templates, templates_dispatch
+from topview_3d_cli.local_library import library_dispatch, register_library
 from topview_3d_cli.node_runtime import MIN_NODE_TEXT, choose_node, node_path, npm_path, with_node_on_path
 from topview_3d_cli.runtime import PLAYWRIGHT_VERSION, builder_version, node_env, runtime
 
@@ -77,14 +90,19 @@ def document_apply(directory: str, operations_path: str, *, strict: bool, dry_ru
 
 
 def node_delete(directory: str, node_id: str, *, dry_run: bool) -> dict[str, Any]:
-    """Delete one node plus the clips/fcurves/references that point at it, in one batch."""
+    """Delete one node plus the clips/fcurves/references that point at it, in one batch, or in chunks
+    inside one commit when the cascade exceeds 64 operations."""
     project = open_project(directory)
     try:
-        batch, summary = delete_node_operations(project.store.assemble(), node_id)
+        batch, summary = delete_node_operations(project.store.assemble(), node_id, max_operations=None)
     except ValueError as exc:
         match = _ERROR_PREFIX.match(str(exc))
         raise LocalProjectError(match.group(1) if match else "INTERNAL_ERROR", str(exc)) from exc
-    result = apply_operations(directory, batch["operations"], strict=True, batch_id=batch["batchId"], dry_run=dry_run)
+    if len(batch["operations"]) <= MAX_BATCH_OPERATIONS:
+        result = apply_operations(directory, batch["operations"], strict=True, batch_id=batch["batchId"],
+                                  dry_run=dry_run)
+    else:
+        result = apply_operations_chunked(directory, batch["operations"], batch_id=batch["batchId"], dry_run=dry_run)
     return {**result, **summary}
 
 
@@ -117,6 +135,8 @@ def doctor() -> dict[str, Any]:
     if not python_ok:
         checks["python"]["hint"] = "Install Python 3.11 or newer."
     checks["node"] = _check_node()
+    if settings_home() is not None:
+        checks["settings"] = settings_check()
 
     try:
         current = runtime()
@@ -259,10 +279,18 @@ def _parser() -> argparse.ArgumentParser:
     init = project.add_parser("init")
     init.add_argument("directory")
     init.add_argument("--force", action="store_true", help="replace an existing project")
+    init.add_argument("--template", metavar="NAME", help="start from this scene template (its set, environment, "
+                      "setting and references)")
     project.add_parser("status").add_argument("directory")
     adopt = project.add_parser("adopt", help="write a Studio edit back into the project so later commands continue from it")
     adopt.add_argument("directory")
     adopt.add_argument("payload", help="{\"document\"?, \"fcurves\"?} JSON file, or - for stdin")
+    history = project.add_parser("history", help="agent values that Studio saves overwrote, newest first")
+    history.add_argument("directory")
+    history.add_argument("--limit", type=int, default=50, help="at most this many records (default 50)")
+    restore = project.add_parser("restore", help="put one overwritten agent value back into the project")
+    restore.add_argument("directory")
+    restore.add_argument("history_id", help="record id from `project history`")
 
     document = group("document", "read, validate and edit the director document")
     get = document.add_parser("get", help="the stored document; --summary or --entity for smaller reads")
@@ -389,6 +417,10 @@ def _parser() -> argparse.ArgumentParser:
     ensure.add_argument("--with-deps", action="store_true", help="also install Linux system packages (sudo)")
     studio = group("studio", "open the local Studio app on this project")
     studio.add_parser("open", help="start Studio with Node if needed and open this project in the browser").add_argument("directory")
+    register_director(group("director", "director paths, cuts, script, lint and review"))
+    register_settings(group("settings", "the folders in TOPVIEW3D_HOME/settings.json"))
+    register_templates(group("template", "scene templates in the templates folder"))
+    register_library(group("library", "user model library (props shared by every project)"))
     return parser
 
 
@@ -411,6 +443,17 @@ def command_table() -> dict[str, set[str]]:
     return table
 
 
+def _project_init(args: argparse.Namespace) -> dict[str, Any]:
+    target, projects = resolve_new_project(args.directory, force=args.force)
+    if target is None:
+        return init_project(args.directory, force=args.force)
+    result = init_project(str(target), force=False)
+    register_studio_project(target)
+    project_id = studio_project_id(target)
+    url = f"http://{STUDIO_HOST}:{STUDIO_PORT}/?project={project_id}"
+    return {**result, "projectsFolder": str(projects), "projectId": project_id, "url": url}
+
+
 def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
     command = args.command
     sub = getattr(args, f"{command}_command", None)
@@ -421,10 +464,16 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
     if command == "studio":
         return open_studio(args.directory)
     if command == "project":
+        if sub == "init" and args.template:
+            return init_from_template(args.directory, args.template, init=lambda: _project_init(args))
         if sub == "init":
-            return init_project(args.directory, force=args.force)
+            return _project_init(args)
         if sub == "adopt":
             return adopt_edit(args.directory, load_spec(args.payload, "PROJECT_ADOPT_INVALID"))
+        if sub == "history":
+            return project_history(args.directory, limit=args.limit)
+        if sub == "restore":
+            return project_restore(args.directory, args.history_id)
         return project_status(args.directory)
     if command == "document":
         if sub == "get":
@@ -475,6 +524,14 @@ def _dispatch(args: argparse.Namespace) -> dict[str, Any]:
         if sub == "batch":
             return pose_batch(args.directory, load_spec(args.spec, "POSE_BATCH_INVALID"), dry_run=args.dry_run)
         return pose_apply(args.directory, args.node_id, args.pose_id, dry_run=args.dry_run)
+    if command == "director":
+        return director_dispatch(args)
+    if command == "settings":
+        return settings_dispatch(args)
+    if command == "template":
+        return templates_dispatch(args)
+    if command == "library":
+        return library_dispatch(args)
     return render(args.directory, args.payload)
 
 

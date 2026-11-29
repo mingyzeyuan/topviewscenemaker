@@ -1,5 +1,7 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import * as THREE from 'three'
 import type { DraftNode } from '../../contract/types'
+import { isPickLocked } from '../../evaluate/director/studio/lock'
 import { isDerivedTransformPath } from '../../evaluate/path/deriveWalk'
 import {
   pathControlCentroid,
@@ -456,6 +458,8 @@ export function pickPathHit(
   for (const [id, obj] of graph.pathPickTargets) {
     if (isDerivedTransformPath(graph.nodeById.get(id))) continue
     if (!graph.pathViews.get(id)?.visible) continue
+    // Topview Director (Phase 5.1 D-01, D-02): a locked path, or one under a locked group, is never picked.
+    if (isPickLocked((k) => graph.nodeById.get(k), id)) continue
     const hits = raycaster.intersectObject(obj, false)
     if (hits.length > 0 && (!best || hits[0].distance < best.dist)) {
       best = { id, dist: hits[0].distance }

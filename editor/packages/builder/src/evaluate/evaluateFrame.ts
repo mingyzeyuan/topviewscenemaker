@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import {
   resetFrameSnapshot,
   type FrameSnapshot,
@@ -11,6 +12,7 @@ import {
   evaluateUserKeys,
   indexSceneNodes,
 } from './evaluateSteps'
+import { evaluateWaypointPaths } from './director/evaluateWaypointPaths'
 
 export type { FrameSnapshot, SceneContract } from './FrameSnapshot'
 export { createFrameSnapshot, prepareFrameSnapshot } from './FrameSnapshot'
@@ -26,5 +28,6 @@ export function evaluateFrame(
   evaluateStaticNodes(scene, frame, out)
   evaluatePaths(scene, frame, out)
   evaluateUserKeys(scene, frame, out)
+  evaluateWaypointPaths(scene, frame, out)
   evaluateCameras(scene, frame, out)
 }

@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useState, type ReactElement } from 'react'
 import type { DraftNode } from '../../contract/types'
 import { useDirector } from '../../bridge/DirectorContext'
@@ -493,6 +494,7 @@ export function CharacterInspector({ node: n }: { node: DraftNode }) {
             </InspectorSection>
           ) : null}
           <PlaceActions nodeId={n.id} locked={locked} />
+          <DeleteNodeButton node={n} />
         </>
       )}
     </div>

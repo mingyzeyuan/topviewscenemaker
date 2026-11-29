@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Where the Node renderer, the builder build and the built-in assets live.
 
 - ``packaged``: files staged into ``topview_3d_cli/_runtime/`` when the wheel is built
@@ -41,9 +42,14 @@ class Runtime:
 
 
 def user_cache_dir() -> Path:
-    override = os.environ.get("TOPVIEW3D_CACHE_DIR")
-    if override:
-        return Path(override).expanduser()
+    # Topview Director: TOPVIEW3D_CACHE_DIR, then the settings home's cache, then the platform folder.
+    from topview_3d_cli.local_settings import folder  # lazy: local_settings imports nothing from runtime
+
+    path, _source = folder("cache")
+    return path if path is not None else _platform_cache_dir()
+
+
+def _platform_cache_dir() -> Path:
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Caches" / "topview-3d-cli"
     if sys.platform == "win32":

@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Topview Director: forwards topview-3d-cli calls from WSL to the Windows Studio bridge (docs/director-bridge.md)."""
+
+from __future__ import annotations
+
+import base64
+import http.client
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+# Same exit codes as agent/topview_3d_cli/local_errors.py (test_wsl_wrapper enforces it).
+_EXIT_CODES = {
+    "BRIDGE_UNAVAILABLE": 1,
+    "BRIDGE_UNAUTHORIZED": 1,
+    "BRIDGE_FORBIDDEN": 1,
+    "BRIDGE_REQUEST_INVALID": 2,
+    "BRIDGE_PATH_UNMAPPABLE": 2,
+    "BRIDGE_TIMEOUT": 1,
+    "BRIDGE_OUTPUT_TOO_LARGE": 1,
+    "BRIDGE_SPAWN_FAILED": 1,
+}
+
+ROUTE_PATH = Path("/proc/net/route")
+DEFAULT_PORT = 3002
+DEFAULT_TIMEOUT_MS = 15 * 60 * 1000
+CLIENT_GRACE_S = 30
+CONNECT_TIMEOUT_S = 5
+
+_MNT = re.compile(r"^/mnt/([a-zA-Z])(/.*)?$")
+_WIN = re.compile(r"(?<![A-Za-z])([A-Za-z]):\\([^\s\"]*)")
+# A whole string value that is a Windows path may contain spaces (C:\Users\...\Claude Code\...), so map it whole.
+_WIN_FULL = re.compile(r"^([A-Za-z]):\\(.*)$", re.S)
+
+
+class Unmappable(ValueError):
+    """A path that the Windows CLI cannot see (outside /mnt/<drive>)."""
+
+
+# --- WSL -> Windows -------------------------------------------------------------------------
+
+
+def to_windows(path: str) -> str:
+    match = _MNT.match(path)
+    if not match:
+        raise Unmappable(path)
+    rest = (match.group(2) or "/").replace("/", "\\")
+    return f"{match.group(1).upper()}:{rest}"
+
+
+def map_cwd(cwd: str) -> str | None:
+    try:
+        return to_windows(cwd)
+    except Unmappable:
+        return None
+
+
+def _map_one(value: str, local_cwd: str | None) -> str:
+    if value.startswith("/"):
+        return to_windows(value)
+    # Relative path with a cwd the CLI cannot follow: fail if it names a local file, since Windows would miss it.
+    if local_cwd is not None and value not in ("", "-") and os.path.exists(os.path.join(local_cwd, value)):
+        raise Unmappable(os.path.join(local_cwd, value))
+    return value
+
+
+def map_args(argv: list[str], *, cwd: str | None) -> list[str]:
+    local_cwd = cwd if cwd is not None and map_cwd(cwd) is None else None
+    mapped = []
+    for arg in argv:
+        if arg.startswith("-") and "=" in arg:
+            option, value = arg.split("=", 1)
+            mapped.append(f"{option}={_map_one(value, local_cwd)}")
+        else:
+            mapped.append(_map_one(arg, local_cwd))
+    return mapped
+
+
+# --- Windows -> WSL -------------------------------------------------------------------------
+
+
+def to_wsl(text: str) -> str:
+    return _WIN.sub(lambda m: f"/mnt/{m.group(1).lower()}/" + m.group(2).replace("\\", "/"), text)
+
+
+def map_value(text: str) -> str:
+    match = _WIN_FULL.match(text)
+    if match:
+        return f"/mnt/{match.group(1).lower()}/" + match.group(2).replace("\\", "/")
+    return to_wsl(text)
+
+
+def _walk(value: Any) -> Any:
+    if isinstance(value, str):
+        return map_value(value)
+    if isinstance(value, list):
+        return [_walk(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _walk(item) for key, item in value.items()}
+    return value
+
+
+def _parse_json(text: str) -> tuple[bool, Any]:
+    if not text.strip().startswith(("{", "[")):
+        return False, None
+    try:
+        return True, json.loads(text)
+    except ValueError:
+        return False, None
+
+
+def _encode(text: str) -> bytes:
+    return text.encode("utf-8", errors="surrogateescape")
+
+
+def remap_stdout(data: bytes) -> bytes:
+    text = data.decode("utf-8", errors="surrogateescape")
+    ok, value = _parse_json(text)
+    if ok:
+        return _encode(json.dumps(_walk(value), ensure_ascii=False, indent=2) + "\n")
+    return _encode(to_wsl(text))
+
+
+def remap_stderr(data: bytes) -> bytes:
+    lines = data.decode("utf-8", errors="surrogateescape").split("\n")
+    out = []
+    for line in lines:
+        ok, value = _parse_json(line)
+        out.append(json.dumps(_walk(value), ensure_ascii=False) if ok else to_wsl(line))
+    return _encode("\n".join(out))
+
+
+# --- Bridge discovery -----------------------------------------------------------------------
+
+
+def gateway_from_route(text: str) -> str | None:
+    for line in text.splitlines()[1:]:
+        fields = line.split()
+        if len(fields) >= 3 and fields[1] == "00000000" and fields[2] != "00000000":
+            try:
+                return ".".join(str(b) for b in reversed(bytes.fromhex(fields[2])))
+            except ValueError:
+                continue
+    return None
+
+
+def base_url(env: dict[str, str], *, route_path: Path = ROUTE_PATH, default_port: int = DEFAULT_PORT) -> str:
+    if env.get("TOPVIEW_BRIDGE_URL"):
+        return env["TOPVIEW_BRIDGE_URL"].rstrip("/")
+    try:
+        gateway = gateway_from_route(Path(route_path).read_text(encoding="utf-8"))
+    except OSError:
+        gateway = None
+    # NAT mode: the Windows host is the default gateway (read on every call; it can change after a WSL restart).
+    # Without a default route (mirrored mode), the host is reachable on loopback.
+    port = env.get("TOPVIEW_BRIDGE_PORT") or default_port
+    return f"http://{gateway or '127.0.0.1'}:{port}"
+
+
+def _config(home: Path) -> dict[str, Any]:
+    try:
+        value = json.loads((home / ".config" / "topview-director" / "bridge.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _read_token(path: str) -> str | None:
+    try:
+        token = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return token or None
+
+
+def load_token(env: dict[str, str], home: Path) -> str | None:
+    if env.get("TOPVIEW_BRIDGE_TOKEN"):
+        return env["TOPVIEW_BRIDGE_TOKEN"].strip()
+    if env.get("TOPVIEW_BRIDGE_TOKEN_FILE"):
+        return _read_token(env["TOPVIEW_BRIDGE_TOKEN_FILE"])
+    token_file = _config(home).get("tokenFile")
+    return _read_token(token_file) if isinstance(token_file, str) else None
+
+
+# --- Main -----------------------------------------------------------------------------------
+
+
+def _fail(stderr: Any, code: str, message: str) -> int:
+    stderr.write(_encode(json.dumps({"ok": False, "code": code, "error": message}, ensure_ascii=False) + "\n"))
+    stderr.flush()
+    return _EXIT_CODES[code]
+
+
+def _post(base: str, token: str, body: dict[str, Any], timeout_s: float) -> tuple[int, bytes]:
+    parts = urlsplit(base)
+    conn = http.client.HTTPConnection(parts.hostname, parts.port or 80, timeout=CONNECT_TIMEOUT_S)
+    try:
+        try:
+            conn.connect()
+        except TimeoutError as exc:
+            # A dropped SYN (firewall) means unreachable, not a slow CLI run.
+            raise ConnectionError(f"connect timed out after {CONNECT_TIMEOUT_S} s") from exc
+        conn.sock.settimeout(timeout_s)
+        conn.request(
+            "POST",
+            parts.path.rstrip("/") + "/api/cli",
+            body=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+        )
+        response = conn.getresponse()
+        return response.status, response.read()
+    finally:
+        conn.close()
+
+
+def main(argv: list[str] | None = None, *, env: dict[str, str] | None = None, cwd: str | None = None,
+         stdin: Any = None, stdout: Any = None, stderr: Any = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    env = dict(os.environ) if env is None else env
+    cwd = os.getcwd() if cwd is None else cwd
+    stdin = sys.stdin.buffer if stdin is None else stdin
+    stdout = sys.stdout.buffer if stdout is None else stdout
+    stderr = sys.stderr.buffer if stderr is None else stderr
+
+    try:
+        body: dict[str, Any] = {"args": map_args(argv, cwd=cwd)}
+    except Unmappable as exc:
+        return _fail(stderr, "BRIDGE_PATH_UNMAPPABLE",
+                     f"{exc} is outside /mnt/<drive>, so the Windows CLI cannot see it; "
+                     "keep files inside the Windows project tree (/mnt/c/...)")
+    win_cwd = map_cwd(cwd)
+    if win_cwd is not None:
+        body["cwd"] = win_cwd
+
+    timeout_ms = DEFAULT_TIMEOUT_MS
+    if env.get("TOPVIEW_BRIDGE_TIMEOUT_MS"):
+        try:
+            timeout_ms = int(env["TOPVIEW_BRIDGE_TIMEOUT_MS"])
+        except ValueError:
+            return _fail(stderr, "BRIDGE_REQUEST_INVALID", "TOPVIEW_BRIDGE_TIMEOUT_MS must be an integer (milliseconds)")
+        body["timeoutMs"] = timeout_ms
+
+    home = Path(env.get("HOME") or Path.home())
+    base = base_url(env, default_port=_config(home).get("port") or DEFAULT_PORT)
+    token = load_token(env, home)
+    if token is None:
+        return _fail(stderr, "BRIDGE_UNAUTHORIZED",
+                     "no bridge token: start Studio on Windows once, then run scripts/wsl/install-wrapper.sh "
+                     "or set TOPVIEW_BRIDGE_TOKEN / TOPVIEW_BRIDGE_TOKEN_FILE")
+
+    if "-" in argv:
+        body["stdin"] = base64.b64encode(stdin.read()).decode("ascii")
+
+    unavailable = (
+        "Studio is not running on Windows, or the bridge is not bound to the WSL network yet "
+        f"(it binds within 10 s of WSL start); check: curl -sS -m 3 {base}/api/cli/health"
+    )
+    try:
+        status, data = _post(base, token, body, timeout_ms / 1000 + CLIENT_GRACE_S)
+    except TimeoutError:
+        return _fail(stderr, "BRIDGE_TIMEOUT", f"no response from {base} within {timeout_ms // 1000 + CLIENT_GRACE_S} s")
+    except (OSError, http.client.HTTPException) as exc:
+        return _fail(stderr, "BRIDGE_UNAVAILABLE", f"{unavailable} ({type(exc).__name__}: {exc})")
+
+    try:
+        reply = json.loads(data)
+    except ValueError:
+        reply = None
+    if status != 200:
+        code = reply.get("code") if isinstance(reply, dict) else None
+        if code not in _EXIT_CODES:
+            code = {401: "BRIDGE_UNAUTHORIZED", 403: "BRIDGE_FORBIDDEN"}.get(status, "BRIDGE_UNAVAILABLE")
+        message = reply.get("error") if isinstance(reply, dict) and reply.get("error") else f"HTTP {status} from {base}"
+        return _fail(stderr, code, message)
+    if not isinstance(reply, dict) or not isinstance(reply.get("exitCode"), int):
+        return _fail(stderr, "BRIDGE_UNAVAILABLE", f"{unavailable} (unexpected reply from {base})")
+    if reply.get("timedOut"):
+        return _fail(stderr, "BRIDGE_TIMEOUT", f"the CLI run exceeded {timeout_ms // 1000} s and was killed")
+
+    stdout.write(remap_stdout(base64.b64decode(reply.get("stdout") or "")))
+    stdout.flush()
+    stderr.write(remap_stderr(base64.b64decode(reply.get("stderr") or "")))
+    stderr.flush()
+    return reply["exitCode"]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

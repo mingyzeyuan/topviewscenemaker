@@ -31,7 +31,8 @@ unless the user supplies model files (see step 3).
    `asset show` returns a ready `usage.change` (`add_library`, `kind: "props"`). Measure it
    (step 4) before placing anything on it; imported models carry no dimension annotations. Never
    download models yourself. If neither primitives nor a supplied model serve the purpose, report
-   the gap instead of inventing an asset.
+   the gap instead of inventing an asset. A model meant for more than one project goes into the
+   shared model library instead (`library.md`).
 4. **Measure.** In the `node batch` result, each primitive row of `state.nodes` has `primitive.size`
    (local width/height/depth with scale applied, before rotation) next to its `kind` and
    `parameters`; the `geometry` check only lists problems. For imported

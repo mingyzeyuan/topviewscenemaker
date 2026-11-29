@@ -1,3 +1,4 @@
+<!-- Modified in Topview Director (fork of Topview 3D Builder), 2026. -->
 # Scene3D director-document v1
 
 Wire contract for `runtime_profile=director-document-v1`.
@@ -13,7 +14,7 @@ kinds.
 | `director.scene.set` | `DIRECTOR_SCENE` | `director` | `{ "scene": { type, pippitAssetId, extra?, content } }` — content has no `nodes` and no clip arrays |
 | `director.node.upsert` | `DIRECTOR_NODE` | `DraftNode.id` | `{ "node": <DraftNode> }` and `node.id == entityId` |
 | `director.node.delete` | `DIRECTOR_NODE` | node id | `{}` |
-| `director.clip.upsert` | `DIRECTOR_CLIP` | clip id | `{ "clipKind": "cameraMotion"\|"motion"\|"pathMotion", "clip": <clip> }` and `clip.id == entityId` |
+| `director.clip.upsert` | `DIRECTOR_CLIP` | clip id | `{ "clipKind": "cameraMotion"\|"motion"\|"pathMotion"\|"script"\|"waypointPath", "clip": <clip> }` and `clip.id == entityId` |
 | `director.clip.delete` | `DIRECTOR_CLIP` | clip id | `{}` |
 | `director.fcurves.set` | `DIRECTOR_FCURVES` | `fcurves__<nodeId>` | `{ "version": 1, "encoding": "compact-v1", "fcurves": [] }` |
 | `director.fcurves.delete` | `DIRECTOR_FCURVES` | `fcurves__<nodeId>` | `{}` |
@@ -24,6 +25,7 @@ kinds.
 
 - `director-document-v1` accepts only `director.*` kinds.
 - Path clips use half-open `[frameStart, frameEnd)`.
+- Script (`scriptClips`) and waypoint path (`waypointPathClips`) clips use closed `[frameStart, frameEnd]`; waypoint 0 of a path is the character's own position.
 - Camera motion clips are baked in the millisecond domain; playback reads `curves`.
 
 ## Compatibility

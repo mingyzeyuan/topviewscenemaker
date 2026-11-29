@@ -1,0 +1,1640 @@
+{
+  "cases": [
+    {
+      "name": "export generic",
+      "fixture": "director-export-scene.json",
+      "options": {},
+      "scene": {
+        "version": 1,
+        "kind": "director-scene",
+        "fps": 24,
+        "frames": 360,
+        "seconds": 15,
+        "sequence": {
+          "id": "phase31_camera",
+          "name": "铁头刘讨酒（机位与运镜）"
+        },
+        "setting": null,
+        "characters": [
+          {
+            "id": "tietou_liu",
+            "name": "铁头刘",
+            "marker": {
+              "color": "#1F5FE0",
+              "name": "blue"
+            },
+            "reference": {
+              "id": "ref_aaaaaaaaaaaa",
+              "file": "refs/ref_aaaaaaaaaaaa.png",
+              "description": "a stocky bald man in a grey robe"
+            }
+          },
+          {
+            "id": "zhanggui",
+            "name": "掌柜",
+            "marker": {
+              "color": "#D92B2B",
+              "name": "red"
+            },
+            "reference": {
+              "id": "ref_bbbbbbbbbbbb",
+              "file": "refs/ref_bbbbbbbbbbbb.png",
+              "description": "an old innkeeper with a thin grey beard"
+            }
+          }
+        ],
+        "sceneReferences": [
+          {
+            "id": "ref_cccccccccccc",
+            "file": "refs/ref_cccccccccccc.jpg",
+            "description": "a dim wooden tavern interior"
+          }
+        ],
+        "environmentImages": [
+          {
+            "id": "plate_cam_follow_f0",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 0,
+            "file": "plates/plate_cam_follow_f0.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_follow_f71",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 71,
+            "file": "plates/plate_cam_follow_f71.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_follow_f143",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 143,
+            "file": "plates/plate_cam_follow_f143.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_master_f144",
+            "cameraNodeId": "cam_master",
+            "cameraName": "全景",
+            "frame": 144,
+            "file": "plates/plate_cam_master_f144.png",
+            "cutIds": [
+              "phase31_camera__c_c2"
+            ]
+          },
+          {
+            "id": "plate_cam_ots_f276",
+            "cameraNodeId": "cam_ots",
+            "cameraName": "过肩",
+            "frame": 276,
+            "file": "plates/plate_cam_ots_f276.png",
+            "cutIds": [
+              "phase31_camera__c_c3"
+            ]
+          },
+          {
+            "id": "plate_cam_cu_zhang_f300",
+            "cameraNodeId": "cam_cu_zhang",
+            "cameraName": "掌柜特写",
+            "frame": 300,
+            "file": "plates/plate_cam_cu_zhang_f300.png",
+            "cutIds": [
+              "phase31_camera__c_c4"
+            ]
+          }
+        ],
+        "shots": [
+          {
+            "index": 1,
+            "cutId": "phase31_camera__c_c1",
+            "camera": {
+              "id": "cam_follow",
+              "name": "跟拍"
+            },
+            "start": {
+              "frame": 0,
+              "seconds": 0
+            },
+            "end": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "source": {
+              "frameStart": 0,
+              "frameEnd": 143
+            },
+            "shot": {
+              "size": "medium",
+              "move": "follow",
+              "angle": "eye-level",
+              "intent": "follow 铁头刘 from behind to the door"
+            },
+            "move": {
+              "kind": "follow",
+              "subjectId": "tietou_liu",
+              "to": null
+            },
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -0.246,
+                  "z": 0.846
+                }
+              }
+            ],
+            "lines": []
+          },
+          {
+            "index": 2,
+            "cutId": "phase31_camera__c_c2",
+            "camera": {
+              "id": "cam_master",
+              "name": "全景"
+            },
+            "start": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "end": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "source": {
+              "frameStart": 144,
+              "frameEnd": 275
+            },
+            "shot": {
+              "size": "wide",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "铁头刘 waits at the door, then crosses to the counter"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -1.968,
+                  "z": -2.611
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "center",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_enter",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "推门进店",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 149,
+                  "seconds": 6.208
+                },
+                "end": {
+                  "frame": 187,
+                  "seconds": 7.792
+                }
+              },
+              {
+                "id": "phase31_camera__l_voice_off",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "来了来了！",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": true,
+                "start": {
+                  "frame": 192,
+                  "seconds": 8
+                },
+                "end": {
+                  "frame": 216,
+                  "seconds": 9
+                }
+              },
+              {
+                "id": "phase31_camera__l_cross",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "走到柜台前",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 252,
+                  "seconds": 10.5
+                },
+                "end": {
+                  "frame": 288,
+                  "seconds": 12
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "cutId": "phase31_camera__c_c3",
+            "camera": {
+              "id": "cam_ots",
+              "name": "过肩"
+            },
+            "start": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "end": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "source": {
+              "frameStart": 276,
+              "frameEnd": 299
+            },
+            "shot": {
+              "size": "medium",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "over 铁头刘's right shoulder during the question"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "left",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 1.5,
+                  "z": -1.5
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_ask",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "掌柜的，酒呢？",
+                "tone": "愤怒",
+                "addressee": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 276,
+                  "seconds": 11.5
+                },
+                "end": {
+                  "frame": 295,
+                  "seconds": 12.292
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "cutId": "phase31_camera__c_c4",
+            "camera": {
+              "id": "cam_cu_zhang",
+              "name": "掌柜特写"
+            },
+            "start": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "end": {
+              "frame": 360,
+              "seconds": 15
+            },
+            "source": {
+              "frameStart": 300,
+              "frameEnd": 359
+            },
+            "shot": {
+              "size": "close",
+              "move": "push-in",
+              "angle": "eye-level",
+              "intent": "push in on 掌柜 during the answer"
+            },
+            "move": {
+              "kind": "push-in",
+              "subjectId": "zhanggui",
+              "to": "extreme-close"
+            },
+            "visible": [
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_answer",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "客官稍等，这就来。",
+                "tone": "平静",
+                "addressee": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 300,
+                  "seconds": 12.5
+                },
+                "end": {
+                  "frame": 348,
+                  "seconds": 14.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "export h3",
+      "fixture": "director-export-scene.json",
+      "options": {
+        "profile": "h3"
+      },
+      "scene": {
+        "version": 1,
+        "kind": "director-scene",
+        "fps": 24,
+        "frames": 360,
+        "seconds": 15,
+        "sequence": {
+          "id": "phase31_camera",
+          "name": "铁头刘讨酒（机位与运镜）"
+        },
+        "setting": null,
+        "characters": [
+          {
+            "id": "tietou_liu",
+            "name": "铁头刘",
+            "marker": {
+              "color": "#1F5FE0",
+              "name": "blue"
+            },
+            "reference": {
+              "id": "ref_aaaaaaaaaaaa",
+              "file": "refs/ref_aaaaaaaaaaaa.png",
+              "description": "a stocky bald man in a grey robe"
+            }
+          },
+          {
+            "id": "zhanggui",
+            "name": "掌柜",
+            "marker": {
+              "color": "#D92B2B",
+              "name": "red"
+            },
+            "reference": {
+              "id": "ref_bbbbbbbbbbbb",
+              "file": "refs/ref_bbbbbbbbbbbb.png",
+              "description": "an old innkeeper with a thin grey beard"
+            }
+          }
+        ],
+        "sceneReferences": [
+          {
+            "id": "ref_cccccccccccc",
+            "file": "refs/ref_cccccccccccc.jpg",
+            "description": "a dim wooden tavern interior"
+          }
+        ],
+        "environmentImages": [
+          {
+            "id": "plate_cam_follow_f0",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 0,
+            "file": "plates/plate_cam_follow_f0.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_follow_f71",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 71,
+            "file": "plates/plate_cam_follow_f71.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_follow_f143",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 143,
+            "file": "plates/plate_cam_follow_f143.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_master_f144",
+            "cameraNodeId": "cam_master",
+            "cameraName": "全景",
+            "frame": 144,
+            "file": "plates/plate_cam_master_f144.png",
+            "cutIds": [
+              "phase31_camera__c_c2"
+            ]
+          },
+          {
+            "id": "plate_cam_ots_f276",
+            "cameraNodeId": "cam_ots",
+            "cameraName": "过肩",
+            "frame": 276,
+            "file": "plates/plate_cam_ots_f276.png",
+            "cutIds": [
+              "phase31_camera__c_c3"
+            ]
+          },
+          {
+            "id": "plate_cam_cu_zhang_f300",
+            "cameraNodeId": "cam_cu_zhang",
+            "cameraName": "掌柜特写",
+            "frame": 300,
+            "file": "plates/plate_cam_cu_zhang_f300.png",
+            "cutIds": [
+              "phase31_camera__c_c4"
+            ]
+          }
+        ],
+        "shots": [
+          {
+            "index": 1,
+            "cutId": "phase31_camera__c_c1",
+            "camera": {
+              "id": "cam_follow",
+              "name": "跟拍"
+            },
+            "start": {
+              "frame": 0,
+              "seconds": 0
+            },
+            "end": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "source": {
+              "frameStart": 0,
+              "frameEnd": 143
+            },
+            "shot": {
+              "size": "medium",
+              "move": "follow",
+              "angle": "eye-level",
+              "intent": "follow 铁头刘 from behind to the door"
+            },
+            "move": {
+              "kind": "follow",
+              "subjectId": "tietou_liu",
+              "to": null
+            },
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -0.246,
+                  "z": 0.846
+                }
+              }
+            ],
+            "lines": []
+          },
+          {
+            "index": 2,
+            "cutId": "phase31_camera__c_c2",
+            "camera": {
+              "id": "cam_master",
+              "name": "全景"
+            },
+            "start": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "end": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "source": {
+              "frameStart": 144,
+              "frameEnd": 275
+            },
+            "shot": {
+              "size": "wide",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "铁头刘 waits at the door, then crosses to the counter"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -1.968,
+                  "z": -2.611
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "center",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_enter",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "推门进店",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 149,
+                  "seconds": 6.208
+                },
+                "end": {
+                  "frame": 187,
+                  "seconds": 7.792
+                }
+              },
+              {
+                "id": "phase31_camera__l_voice_off",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "来了来了！",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": true,
+                "start": {
+                  "frame": 192,
+                  "seconds": 8
+                },
+                "end": {
+                  "frame": 216,
+                  "seconds": 9
+                }
+              },
+              {
+                "id": "phase31_camera__l_cross",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "走到柜台前",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 252,
+                  "seconds": 10.5
+                },
+                "end": {
+                  "frame": 288,
+                  "seconds": 12
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "cutId": "phase31_camera__c_c3",
+            "camera": {
+              "id": "cam_ots",
+              "name": "过肩"
+            },
+            "start": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "end": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "source": {
+              "frameStart": 276,
+              "frameEnd": 299
+            },
+            "shot": {
+              "size": "medium",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "over 铁头刘's right shoulder during the question"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "left",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 1.5,
+                  "z": -1.5
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_ask",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "掌柜的，酒呢？",
+                "tone": "愤怒",
+                "addressee": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 276,
+                  "seconds": 11.5
+                },
+                "end": {
+                  "frame": 295,
+                  "seconds": 12.292
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "cutId": "phase31_camera__c_c4",
+            "camera": {
+              "id": "cam_cu_zhang",
+              "name": "掌柜特写"
+            },
+            "start": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "end": {
+              "frame": 360,
+              "seconds": 15
+            },
+            "source": {
+              "frameStart": 300,
+              "frameEnd": 359
+            },
+            "shot": {
+              "size": "close",
+              "move": "push-in",
+              "angle": "eye-level",
+              "intent": "push in on 掌柜 during the answer"
+            },
+            "move": {
+              "kind": "push-in",
+              "subjectId": "zhanggui",
+              "to": "extreme-close"
+            },
+            "visible": [
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_answer",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "客官稍等，这就来。",
+                "tone": "平静",
+                "addressee": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 300,
+                  "seconds": 12.5
+                },
+                "end": {
+                  "frame": 348,
+                  "seconds": 14.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "set generic",
+      "fixture": "director-export-set-scene.json",
+      "options": {},
+      "scene": {
+        "version": 1,
+        "kind": "director-scene",
+        "fps": 24,
+        "frames": 360,
+        "seconds": 15,
+        "sequence": {
+          "id": "phase31_camera",
+          "name": "铁头刘讨酒（机位与运镜）"
+        },
+        "setting": "a dim wooden village tavern at night, lit by oil lamps",
+        "characters": [
+          {
+            "id": "tietou_liu",
+            "name": "铁头刘",
+            "marker": {
+              "color": "#1F5FE0",
+              "name": "blue"
+            },
+            "reference": {
+              "id": "ref_aaaaaaaaaaaa",
+              "file": "refs/ref_aaaaaaaaaaaa.png",
+              "description": "a stocky bald man in a grey robe"
+            }
+          },
+          {
+            "id": "zhanggui",
+            "name": "掌柜",
+            "marker": {
+              "color": "#D92B2B",
+              "name": "red"
+            },
+            "reference": {
+              "id": "ref_bbbbbbbbbbbb",
+              "file": "refs/ref_bbbbbbbbbbbb.png",
+              "description": "an old innkeeper with a thin grey beard"
+            }
+          }
+        ],
+        "sceneReferences": [
+          {
+            "id": "ref_cccccccccccc",
+            "file": "refs/ref_cccccccccccc.jpg",
+            "description": "a dim wooden tavern interior"
+          }
+        ],
+        "environmentImages": [
+          {
+            "id": "plate_cam_follow_f0",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 0,
+            "file": "plates/plate_cam_follow_f0.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_follow_f71",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 71,
+            "file": "plates/plate_cam_follow_f71.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_follow_f143",
+            "cameraNodeId": "cam_follow",
+            "cameraName": "跟拍",
+            "frame": 143,
+            "file": "plates/plate_cam_follow_f143.png",
+            "cutIds": [
+              "phase31_camera__c_c1"
+            ]
+          },
+          {
+            "id": "plate_cam_master_f144",
+            "cameraNodeId": "cam_master",
+            "cameraName": "全景",
+            "frame": 144,
+            "file": "plates/plate_cam_master_f144.png",
+            "cutIds": [
+              "phase31_camera__c_c2"
+            ]
+          },
+          {
+            "id": "plate_cam_ots_f276",
+            "cameraNodeId": "cam_ots",
+            "cameraName": "过肩",
+            "frame": 276,
+            "file": "plates/plate_cam_ots_f276.png",
+            "cutIds": [
+              "phase31_camera__c_c3"
+            ]
+          },
+          {
+            "id": "plate_cam_cu_zhang_f300",
+            "cameraNodeId": "cam_cu_zhang",
+            "cameraName": "掌柜特写",
+            "frame": 300,
+            "file": "plates/plate_cam_cu_zhang_f300.png",
+            "cutIds": [
+              "phase31_camera__c_c4"
+            ]
+          }
+        ],
+        "shots": [
+          {
+            "index": 1,
+            "cutId": "phase31_camera__c_c1",
+            "camera": {
+              "id": "cam_follow",
+              "name": "跟拍"
+            },
+            "start": {
+              "frame": 0,
+              "seconds": 0
+            },
+            "end": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "source": {
+              "frameStart": 0,
+              "frameEnd": 143
+            },
+            "shot": {
+              "size": "medium",
+              "move": "follow",
+              "angle": "eye-level",
+              "intent": "follow 铁头刘 from behind to the door"
+            },
+            "move": {
+              "kind": "follow",
+              "subjectId": "tietou_liu",
+              "to": null
+            },
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -0.246,
+                  "z": 0.846
+                }
+              }
+            ],
+            "lines": []
+          },
+          {
+            "index": 2,
+            "cutId": "phase31_camera__c_c2",
+            "camera": {
+              "id": "cam_master",
+              "name": "全景"
+            },
+            "start": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "end": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "source": {
+              "frameStart": 144,
+              "frameEnd": 275
+            },
+            "shot": {
+              "size": "wide",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "铁头刘 waits at the door, then crosses to the counter"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -1.968,
+                  "z": -2.611
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "center",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_enter",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "推门进店",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 149,
+                  "seconds": 6.208
+                },
+                "end": {
+                  "frame": 187,
+                  "seconds": 7.792
+                }
+              },
+              {
+                "id": "phase31_camera__l_voice_off",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "来了来了！",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": true,
+                "start": {
+                  "frame": 192,
+                  "seconds": 8
+                },
+                "end": {
+                  "frame": 216,
+                  "seconds": 9
+                }
+              },
+              {
+                "id": "phase31_camera__l_cross",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "走到柜台前",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 252,
+                  "seconds": 10.5
+                },
+                "end": {
+                  "frame": 288,
+                  "seconds": 12
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "cutId": "phase31_camera__c_c3",
+            "camera": {
+              "id": "cam_ots",
+              "name": "过肩"
+            },
+            "start": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "end": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "source": {
+              "frameStart": 276,
+              "frameEnd": 299
+            },
+            "shot": {
+              "size": "medium",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "over 铁头刘's right shoulder during the question"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "left",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 1.5,
+                  "z": -1.5
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_ask",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "掌柜的，酒呢？",
+                "tone": "愤怒",
+                "addressee": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 276,
+                  "seconds": 11.5
+                },
+                "end": {
+                  "frame": 295,
+                  "seconds": 12.292
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "cutId": "phase31_camera__c_c4",
+            "camera": {
+              "id": "cam_cu_zhang",
+              "name": "掌柜特写"
+            },
+            "start": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "end": {
+              "frame": 360,
+              "seconds": 15
+            },
+            "source": {
+              "frameStart": 300,
+              "frameEnd": 359
+            },
+            "shot": {
+              "size": "close",
+              "move": "push-in",
+              "angle": "eye-level",
+              "intent": "push in on 掌柜 during the answer"
+            },
+            "move": {
+              "kind": "push-in",
+              "subjectId": "zhanggui",
+              "to": "extreme-close"
+            },
+            "visible": [
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_answer",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "客官稍等，这就来。",
+                "tone": "平静",
+                "addressee": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 300,
+                  "seconds": 12.5
+                },
+                "end": {
+                  "frame": 348,
+                  "seconds": 14.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "set h3 scene anchor",
+      "fixture": "director-export-set-scene.json",
+      "options": {
+        "profile": "h3",
+        "group": "scene",
+        "plates": "anchor",
+        "max": "362f"
+      },
+      "scene": {
+        "version": 1,
+        "kind": "director-scene",
+        "fps": 24,
+        "frames": 360,
+        "seconds": 15,
+        "sequence": {
+          "id": "phase31_camera",
+          "name": "铁头刘讨酒（机位与运镜）"
+        },
+        "setting": "a dim wooden village tavern at night, lit by oil lamps",
+        "characters": [
+          {
+            "id": "tietou_liu",
+            "name": "铁头刘",
+            "marker": {
+              "color": "#1F5FE0",
+              "name": "blue"
+            },
+            "reference": {
+              "id": "ref_aaaaaaaaaaaa",
+              "file": "refs/ref_aaaaaaaaaaaa.png",
+              "description": "a stocky bald man in a grey robe"
+            }
+          },
+          {
+            "id": "zhanggui",
+            "name": "掌柜",
+            "marker": {
+              "color": "#D92B2B",
+              "name": "red"
+            },
+            "reference": {
+              "id": "ref_bbbbbbbbbbbb",
+              "file": "refs/ref_bbbbbbbbbbbb.png",
+              "description": "an old innkeeper with a thin grey beard"
+            }
+          }
+        ],
+        "sceneReferences": [
+          {
+            "id": "ref_cccccccccccc",
+            "file": "refs/ref_cccccccccccc.jpg",
+            "description": "a dim wooden tavern interior"
+          }
+        ],
+        "environmentImages": [
+          {
+            "id": "plate_cam_master_f144",
+            "cameraNodeId": "cam_master",
+            "cameraName": "全景",
+            "frame": 144,
+            "file": "plates/plate_cam_master_f144.png",
+            "cutIds": [
+              "phase31_camera__c_c1",
+              "phase31_camera__c_c2",
+              "phase31_camera__c_c3",
+              "phase31_camera__c_c4"
+            ]
+          }
+        ],
+        "shots": [
+          {
+            "index": 1,
+            "cutId": "phase31_camera__c_c1",
+            "camera": {
+              "id": "cam_follow",
+              "name": "跟拍"
+            },
+            "start": {
+              "frame": 0,
+              "seconds": 0
+            },
+            "end": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "source": {
+              "frameStart": 0,
+              "frameEnd": 143
+            },
+            "shot": {
+              "size": "medium",
+              "move": "follow",
+              "angle": "eye-level",
+              "intent": "follow 铁头刘 from behind to the door"
+            },
+            "move": {
+              "kind": "follow",
+              "subjectId": "tietou_liu",
+              "to": null
+            },
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -0.246,
+                  "z": 0.846
+                }
+              }
+            ],
+            "lines": []
+          },
+          {
+            "index": 2,
+            "cutId": "phase31_camera__c_c2",
+            "camera": {
+              "id": "cam_master",
+              "name": "全景"
+            },
+            "start": {
+              "frame": 144,
+              "seconds": 6
+            },
+            "end": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "source": {
+              "frameStart": 144,
+              "frameEnd": 275
+            },
+            "shot": {
+              "size": "wide",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "铁头刘 waits at the door, then crosses to the counter"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "center",
+                "share": 1,
+                "moving": true,
+                "position": {
+                  "x": -1.968,
+                  "z": -2.611
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "center",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_enter",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "推门进店",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 149,
+                  "seconds": 6.208
+                },
+                "end": {
+                  "frame": 187,
+                  "seconds": 7.792
+                }
+              },
+              {
+                "id": "phase31_camera__l_voice_off",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "来了来了！",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": true,
+                "start": {
+                  "frame": 192,
+                  "seconds": 8
+                },
+                "end": {
+                  "frame": 216,
+                  "seconds": 9
+                }
+              },
+              {
+                "id": "phase31_camera__l_cross",
+                "kind": "action",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "走到柜台前",
+                "tone": null,
+                "addressee": null,
+                "voiceOver": false,
+                "start": {
+                  "frame": 252,
+                  "seconds": 10.5
+                },
+                "end": {
+                  "frame": 288,
+                  "seconds": 12
+                }
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "cutId": "phase31_camera__c_c3",
+            "camera": {
+              "id": "cam_ots",
+              "name": "过肩"
+            },
+            "start": {
+              "frame": 276,
+              "seconds": 11.5
+            },
+            "end": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "source": {
+              "frameStart": 276,
+              "frameEnd": 299
+            },
+            "shot": {
+              "size": "medium",
+              "move": "static",
+              "angle": "eye-level",
+              "intent": "over 铁头刘's right shoulder during the question"
+            },
+            "move": null,
+            "visible": [
+              {
+                "id": "tietou_liu",
+                "name": "铁头刘",
+                "side": "left",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 1.5,
+                  "z": -1.5
+                }
+              },
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_ask",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "text": "掌柜的，酒呢？",
+                "tone": "愤怒",
+                "addressee": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 276,
+                  "seconds": 11.5
+                },
+                "end": {
+                  "frame": 295,
+                  "seconds": 12.292
+                }
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "cutId": "phase31_camera__c_c4",
+            "camera": {
+              "id": "cam_cu_zhang",
+              "name": "掌柜特写"
+            },
+            "start": {
+              "frame": 300,
+              "seconds": 12.5
+            },
+            "end": {
+              "frame": 360,
+              "seconds": 15
+            },
+            "source": {
+              "frameStart": 300,
+              "frameEnd": 359
+            },
+            "shot": {
+              "size": "close",
+              "move": "push-in",
+              "angle": "eye-level",
+              "intent": "push in on 掌柜 during the answer"
+            },
+            "move": {
+              "kind": "push-in",
+              "subjectId": "zhanggui",
+              "to": "extreme-close"
+            },
+            "visible": [
+              {
+                "id": "zhanggui",
+                "name": "掌柜",
+                "side": "right",
+                "share": 1,
+                "moving": false,
+                "position": {
+                  "x": 2.5,
+                  "z": -1.5
+                }
+              }
+            ],
+            "lines": [
+              {
+                "id": "phase31_camera__l_answer",
+                "kind": "dialogue",
+                "speaker": {
+                  "id": "zhanggui",
+                  "name": "掌柜"
+                },
+                "text": "客官稍等，这就来。",
+                "tone": "平静",
+                "addressee": {
+                  "id": "tietou_liu",
+                  "name": "铁头刘"
+                },
+                "voiceOver": false,
+                "start": {
+                  "frame": 300,
+                  "seconds": 12.5
+                },
+                "end": {
+                  "frame": 348,
+                  "seconds": 14.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

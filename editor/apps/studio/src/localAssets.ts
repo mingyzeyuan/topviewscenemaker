@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 // 离线素材层（仅服务端）：读取与 CLI 相同的素材清单（scene3d-asset-manifest v1）。
 // 内置库在仓库根 builtin-assets/，可用 TOPVIEW3D_BUILTIN_ASSETS 覆盖；
 // TOPVIEW3D_PROJECTS 里每个 CLI 项目的 .topview-3d/assets/ 叠加在内置库之上（同 id 以项目为准）。
@@ -6,6 +7,7 @@ import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { requestT } from './locale/server'
 import { projectRoots } from './localProjects'
+import { resolveFolders } from './settings'
 
 const MANIFEST_FORMAT = 'scene3d-asset-manifest'
 const MANIFEST_NAME = 'manifest.json'
@@ -128,7 +130,18 @@ export function assetCatalog(): LocalAsset[] {
       byId.set(asset.id, asset)
     }
   }
+  // 用户模型库（library:<id>，lib_ 前缀，不覆盖已有 id）
+  const lib = libraryRoot()
+  if (lib) for (const asset of loadManifest(lib)) if (!byId.has(asset.id)) byId.set(asset.id, asset)
   return [...byId.values()]
+}
+
+function libraryRoot(): string | null {
+  try {
+    return resolveFolders().library.path
+  } catch {
+    return null // 设置文件无效时没有模型库
+  }
 }
 
 export function findAssetById(id: string): LocalAsset | undefined {
@@ -251,10 +264,12 @@ export function fileResponse(file: string | undefined, request: Request): Respon
   } catch {
     return Response.json({ error: t('素材文件缺失') }, { status: 404 })
   }
+  const lib = libraryRoot() // lib_ id 删除后可能被重新使用，模型库文件不缓存
+  const fromLibrary = !!lib && path.resolve(file).startsWith(`${path.resolve(lib)}${path.sep}`)
   return new Response(new Uint8Array(body), {
     headers: {
       'Content-Type': CONTENT_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': fromLibrary ? 'no-store' : 'no-cache',
     },
   })
 }

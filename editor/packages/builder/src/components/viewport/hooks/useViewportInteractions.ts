@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useEffect, useState, type RefObject } from 'react'
 import { useDirector } from '../../../bridge/DirectorContext'
 import { cameraMotionActiveAtFrame } from '../../../evaluate/camera/cameraMotionExclusive'
@@ -218,9 +219,14 @@ export function useViewportInteractions(ref: RefObject<HTMLCanvasElement>) {
     let stroking = false
     let poseDrag: { nodeId: string; pointerId: number } | null = null
     let lastPt: [number, number, number] | null = null
+    // Topview Director (Phase 10 gate): place-on and look-at may target a locked node; normal clicks pass through.
+    const lockedTargetPick = () => {
+      const s = useStore.getState()
+      return Boolean(s.lookAtPickingId || s.placeOnSupportPickingId)
+    }
     const pickAtClient = (clientX: number, clientY: number) => {
       const { x, y } = stage.ndcFromClient(canvas, clientX, clientY)
-      const body = stage.pickNodeHit(x, y)
+      const body = stage.pickNodeHit(x, y, { includeLocked: lockedTargetPick() })
       const camHit = stage.pickCameraHit(x, y)
       if (camHit && (!body || camHit.dist <= body.dist)) return { id: camHit.id, camera: true }
       const pathHit = stage.pickPathHit(x, y)
@@ -232,7 +238,7 @@ export function useViewportInteractions(ref: RefObject<HTMLCanvasElement>) {
       if (s.pathEditingId) {
         if (!hit || hit.id === s.pathEditingId) return
       }
-      if (hit && s.doc?.content.nodes.find((node) => node.id === hit.id)?.locked) return
+      if (hit && !lockedTargetPick() && s.doc?.content.nodes.find((node) => node.id === hit.id)?.locked) return
       if (s.lookAtPickingId || s.pathApplyPickingId || s.placeOnSupportPickingId) {
         if (!hit) return
         s.select({ kind: 'node', nodeId: hit.id, nodeIds: [hit.id] })

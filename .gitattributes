@@ -1,0 +1,7 @@
+builtin-assets/** -text
+agent/LICENSE-ASSETS -text
+# Topview Director: WSL scripts must keep LF on a CRLF (core.autocrlf=true) checkout
+scripts/wsl/* text eol=lf
+*.sh text eol=lf
+# Topview Director: scripts/home launcher templates are Windows batch files (CRLF)
+scripts/home/*.cmd text eol=crlf

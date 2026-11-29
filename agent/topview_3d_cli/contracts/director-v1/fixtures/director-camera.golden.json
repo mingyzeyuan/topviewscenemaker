@@ -1,0 +1,449 @@
+{
+  "edits": [
+    {
+      "op": "frame",
+      "camera": "cam_follow",
+      "subject": "铁头刘",
+      "size": "full",
+      "side": "behind",
+      "at": "0f"
+    },
+    {
+      "op": "frame",
+      "camera": "cam_ots",
+      "subject": "掌柜",
+      "over": "铁头刘",
+      "shoulder": "right",
+      "size": "medium",
+      "at": "156f"
+    },
+    {
+      "op": "frame",
+      "camera": "cam_cu_zhang",
+      "subject": "掌柜",
+      "size": "close",
+      "side": "front-left",
+      "at": "200f"
+    },
+    {
+      "op": "cuts",
+      "cuts": [
+        {
+          "camera": "cam_follow",
+          "start": "0f",
+          "end": "155f",
+          "shot": {
+            "size": "full",
+            "move": "follow"
+          },
+          "move": {
+            "subject": "铁头刘",
+            "side": "behind",
+            "distance": 2
+          }
+        },
+        {
+          "camera": "cam_ots",
+          "start": "156f",
+          "end": "199f",
+          "shot": {
+            "size": "medium",
+            "move": "static"
+          }
+        },
+        {
+          "camera": "cam_cu_zhang",
+          "start": "200f",
+          "end": "239f",
+          "shot": {
+            "size": "close",
+            "move": "push-in"
+          },
+          "move": {
+            "to": "extreme-close"
+          }
+        }
+      ]
+    }
+  ],
+  "written": [
+    "cam_follow",
+    "cam_ots",
+    "cam_cu_zhang",
+    "cut_1",
+    "cut_2",
+    "cut_3",
+    "cut_1__move",
+    "cut_3__move"
+  ],
+  "resolved": [
+    {
+      "kind": "camera",
+      "id": "cam_follow",
+      "name": "cam_follow",
+      "created": true,
+      "position": {
+        "x": -3,
+        "y": 1.488,
+        "z": -2.4577
+      },
+      "lookAt": {
+        "x": -3,
+        "y": 0.9049,
+        "z": 0
+      },
+      "rotation": {
+        "x": -13.3472,
+        "y": -180,
+        "z": 0
+      },
+      "fov": 37.8493,
+      "focalLength": 35,
+      "distance": 2.5259,
+      "size": "full",
+      "angle": "eye-level",
+      "side": "behind",
+      "at": {
+        "seconds": 0,
+        "frame": 0
+      },
+      "subjects": [
+        {
+          "id": "char_liu",
+          "name": "铁头刘",
+          "height": 1.6,
+          "heightSource": "asset"
+        }
+      ],
+      "screen": {
+        "eyes": {
+          "x": 0,
+          "y": 0.692
+        },
+        "top": {
+          "x": 0,
+          "y": 0.8339
+        },
+        "chest": {
+          "x": 0,
+          "y": 0.284
+        },
+        "feet": {
+          "x": 0,
+          "y": -0.939
+        }
+      },
+      "warnings": []
+    },
+    {
+      "kind": "camera",
+      "id": "cam_ots",
+      "name": "cam_ots",
+      "created": true,
+      "position": {
+        "x": 1.4,
+        "y": 1.462,
+        "z": 0.35
+      },
+      "lookAt": {
+        "x": 2.8979,
+        "y": 1.2767,
+        "z": -0.3123
+      },
+      "rotation": {
+        "x": -6.4541,
+        "y": -66.1461,
+        "z": 0
+      },
+      "fov": 29.1704,
+      "focalLength": 46.1176,
+      "distance": 1.6483,
+      "size": "medium",
+      "angle": "eye-level",
+      "over": "char_liu",
+      "shoulder": "right",
+      "at": {
+        "seconds": 6.5,
+        "frame": 156
+      },
+      "subjects": [
+        {
+          "id": "char_zhang",
+          "name": "掌柜",
+          "height": 1.6,
+          "heightSource": "asset"
+        }
+      ],
+      "screen": {
+        "eyes": {
+          "x": 0.3383,
+          "y": 0.4979
+        },
+        "top": {
+          "x": 0.341,
+          "y": 0.7727
+        },
+        "chest": {
+          "x": 0.3305,
+          "y": -0.301
+        },
+        "feet": {
+          "x": 0.3061,
+          "y": -2.7798
+        }
+      },
+      "warnings": []
+    },
+    {
+      "kind": "camera",
+      "id": "cam_cu_zhang",
+      "name": "cam_cu_zhang",
+      "created": true,
+      "position": {
+        "x": 1.4827,
+        "y": 1.488,
+        "z": 1.5173
+      },
+      "lookAt": {
+        "x": 2.825,
+        "y": 1.3625,
+        "z": -0.1568
+      },
+      "rotation": {
+        "x": -3.3469,
+        "y": -38.7231,
+        "z": 0
+      },
+      "fov": 16.0714,
+      "focalLength": 85,
+      "distance": 2.1495,
+      "size": "close",
+      "angle": "eye-level",
+      "side": "front-left",
+      "at": {
+        "seconds": 8.3333,
+        "frame": 200
+      },
+      "subjects": [
+        {
+          "id": "char_zhang",
+          "name": "掌柜",
+          "height": 1.6,
+          "heightSource": "asset"
+        }
+      ],
+      "screen": {
+        "eyes": {
+          "x": 0.3345,
+          "y": 0.4142
+        },
+        "top": {
+          "x": 0.3355,
+          "y": 0.7886
+        },
+        "chest": {
+          "x": 0.3314,
+          "y": -0.6952
+        },
+        "feet": {
+          "x": 0.3214,
+          "y": -4.3497
+        }
+      },
+      "warnings": []
+    }
+  ],
+  "clips": [
+    {
+      "id": "cut_1__move",
+      "cameraId": "cam_follow",
+      "frameStart": 0,
+      "frameEnd": 155,
+      "director": {
+        "cutId": "cut_1",
+        "sequenceId": "director_cuts",
+        "move": "follow",
+        "inputs": "ef01a766",
+        "subject": "char_liu",
+        "written": "cf8684d1"
+      },
+      "keys": {
+        "cut_1__move:px": 156,
+        "cut_1__move:py": 156,
+        "cut_1__move:pz": 156,
+        "cut_1__move:lx": 156,
+        "cut_1__move:ly": 156,
+        "cut_1__move:lz": 156,
+        "cut_1__move:fov": 156
+      },
+      "first": {
+        "frame": 0,
+        "position": {
+          "x": -3,
+          "y": 1.688,
+          "z": -2
+        },
+        "lookAt": {
+          "x": -3,
+          "y": 0.832,
+          "z": 0
+        },
+        "fov": 37.84929
+      },
+      "mid": {
+        "frame": 77,
+        "position": {
+          "x": -1.06704,
+          "y": 1.688,
+          "z": 2.47485
+        },
+        "lookAt": {
+          "x": 0.56374,
+          "y": 0.832,
+          "z": 1.31703
+        },
+        "fov": 37.84929
+      },
+      "last": {
+        "frame": 155,
+        "position": {
+          "x": 0.55982,
+          "y": 1.688,
+          "z": 1.52334
+        },
+        "lookAt": {
+          "x": 1.93351,
+          "y": 0.832,
+          "z": 0.06974
+        },
+        "fov": 37.84929
+      }
+    },
+    {
+      "id": "cut_3__move",
+      "cameraId": "cam_cu_zhang",
+      "frameStart": 200,
+      "frameEnd": 239,
+      "director": {
+        "cutId": "cut_3",
+        "sequenceId": "director_cuts",
+        "move": "push-in",
+        "inputs": "e16cdc44",
+        "subject": "char_zhang",
+        "written": "b292fcc1"
+      },
+      "keys": {
+        "cut_3__move:px": 40,
+        "cut_3__move:py": 40,
+        "cut_3__move:pz": 40,
+        "cut_3__move:lx": 40,
+        "cut_3__move:ly": 40,
+        "cut_3__move:lz": 40,
+        "cut_3__move:fov": 40
+      },
+      "first": {
+        "frame": 200,
+        "position": {
+          "x": 1.48266,
+          "y": 1.488,
+          "z": 1.51734
+        },
+        "lookAt": {
+          "x": 2.82501,
+          "y": 1.36251,
+          "z": -0.1568
+        },
+        "fov": 16.07142
+      },
+      "mid": {
+        "frame": 219,
+        "position": {
+          "x": 1.90562,
+          "y": 1.50625,
+          "z": 1.09438
+        },
+        "lookAt": {
+          "x": 2.87379,
+          "y": 1.41574,
+          "z": -0.11309
+        },
+        "fov": 16.07142
+      },
+      "last": {
+        "frame": 239,
+        "position": {
+          "x": 2.36112,
+          "y": 1.52589,
+          "z": 0.63888
+        },
+        "lookAt": {
+          "x": 2.92632,
+          "y": 1.47306,
+          "z": -0.06602
+        },
+        "fov": 16.07142
+      }
+    },
+    {
+      "id": "cut_1__hold",
+      "cameraId": "cam_follow",
+      "frameStart": 156,
+      "frameEnd": 239,
+      "director": {
+        "holdOf": "cut_1__move"
+      },
+      "keys": {
+        "cut_1__hold:px": 2,
+        "cut_1__hold:py": 2,
+        "cut_1__hold:pz": 2,
+        "cut_1__hold:lx": 2,
+        "cut_1__hold:ly": 2,
+        "cut_1__hold:lz": 2,
+        "cut_1__hold:fov": 2
+      },
+      "first": {
+        "frame": 156,
+        "position": {
+          "x": 0.55982,
+          "y": 1.688,
+          "z": 1.52334
+        },
+        "lookAt": {
+          "x": 1.93351,
+          "y": 0.832,
+          "z": 0.06974
+        },
+        "fov": 37.84929
+      },
+      "mid": {
+        "frame": 156,
+        "position": {
+          "x": 0.55982,
+          "y": 1.688,
+          "z": 1.52334
+        },
+        "lookAt": {
+          "x": 1.93351,
+          "y": 0.832,
+          "z": 0.06974
+        },
+        "fov": 37.84929
+      },
+      "last": {
+        "frame": 239,
+        "position": {
+          "x": 0.55982,
+          "y": 1.688,
+          "z": 1.52334
+        },
+        "lookAt": {
+          "x": 1.93351,
+          "y": 0.832,
+          "z": 0.06974
+        },
+        "fov": 37.84929
+      }
+    }
+  ],
+  "warnings": []
+}

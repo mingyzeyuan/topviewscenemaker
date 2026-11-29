@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """scripts/lint_skills.py: the shipped skill passes and every rule catches its violation."""
 from __future__ import annotations
 
@@ -36,7 +37,8 @@ def test_main_skill_stays_free_of_online_wording_and_runs_the_generate_stage():
     text = (skill / "SKILL.md").read_text(encoding="utf-8")
     assert "references/generate.md" in text and "http" not in text
     reference = (skill / "references" / "generate.md").read_text(encoding="utf-8")
-    assert "https://mcp-browser.topview.ai" in reference and "topview-browser" in reference
+    assert ("https://mcp-browser.topview.ai" not in reference and "topview-browser" not in reference
+            and "connects no generation service" in reference)
     assert "generation record" in reference and "Wait for a clear yes" in reference
     assert "omni" in reference and "<<<Video1>>>" in reference and "video-prompt.md" in reference
     prompt = (skill / "references" / "video-prompt.md").read_text(encoding="utf-8")
@@ -96,6 +98,7 @@ def test_block_scalar_description(tmp_path):
     ("Open https://example.com/docs.", "URL"),
     ("Publish it to the Canvas.", "product identity"),
     ("The Topview editor.", "product identity"),
+    ("Open topview/x first.", "product identity"),
     ("Paste your API key here.", "key wording"),
     ("Log in first.", "login"),
     ("请先登录账号。", "login"),
@@ -106,7 +109,8 @@ def test_banned_wording(tmp_path, line, label):
 
 
 def test_package_name_and_keyframes_are_allowed(tmp_path):
-    skill = _skill(tmp_path, f"Install topview-3d-cli=={__version__}; keyframes and keywords are fine.")
+    skill = _skill(tmp_path, f"Install topview-3d-cli=={__version__}; keyframes and keywords are fine. "
+                   "Scenes live in `/mnt/f/Topview/projects`; the CLI is `F:\\Topview\\bin\\topview-3d-cli.cmd`.")
     assert _errors(skill) == []
 
 

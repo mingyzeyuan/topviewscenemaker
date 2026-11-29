@@ -1,3 +1,70 @@
+<!-- Modified in Topview Director (fork of Topview 3D Builder), 2026. -->
+# Topview Director (Topview Scene Maker)
+
+> **Unofficial fork.** This is an independent, community fork of
+> [Topview 3D Builder](https://github.com/topviewai/topview-3d-builder) (Apache 2.0). It is **not made,
+> endorsed or supported by Topview**. "Topview" and the Topview logo are Topview's names and marks; they appear
+> here only to say where the code comes from. Please report problems with this fork here, not to Topview.
+
+**Version:** Topview Director v1.1.0, based on Topview 3D Builder 0.1.8 (fork point `631c08c`).
+
+Topview Director turns Topview's whitebox staging tool into a **director's previs tool for AI video**. You
+stage characters, props and cameras as usual, and then add the director layer:
+
+- **Movement paths (动线):** each character's path through the scene, with waits and facing.
+- **Shot cuts (机位/剪辑):** a cut row over one continuous timeline, with stacked camera lanes and real camera
+  moves (push, pan, follow…) framed from intent.
+- **Action and dialogue (动作/台词):** per-character action and dialogue lanes, with speech bubbles.
+- **Neutral export:** a whitebox cut video, per-cut review sheets, grey environment images, reference images
+  and a plain `scene.json` with time-coded shots, cameras, action and dialogue. Any image or video generation
+  workflow can use it. Generation itself stays outside the tool.
+- **v1.1:**
+  - a user settings file and a Studio settings panel for the projects, exports, inbox, templates and library
+    folders;
+  - **scene templates**: save a set and reuse it;
+  - a user-level **model library** for imported GLB/GLTF props, with auto-fit, auto covers, and an optional
+    clay-grey export for props.
+
+Both a person (in Studio) and an AI agent (through `topview-3d-cli` and the bundled skill in
+`skills/topview-3d-cli/`) can edit the same scene. Everything runs locally.
+
+## Quick start (from source)
+
+Requirements: Python 3.11+, Node.js 20+, pnpm 10, Git. Windows, macOS and Linux (WSL included).
+
+```bash
+git clone https://github.com/mingyzeyuan/topviewscenemaker.git
+cd topviewscenemaker
+scripts/install.sh --dev          # Windows: powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Dev
+agent/.venv/bin/topview-3d-cli project init ./my-scene   # Windows: agent\.venv\Scripts\topview-3d-cli
+agent/.venv/bin/topview-3d-cli studio open ./my-scene
+```
+
+- **CLI and data folders:** `docs/topview-3d-cli.md`, including the Director commands, settings, templates
+  and model library.
+- **Using it from WSL:** `docs/director-bridge.md` covers the WSL bridge, for an agent running in WSL
+  against a Windows Studio.
+- **Agent skill:** `skills/topview-3d-cli/SKILL.md`.
+- **What changed from upstream:** `FORK.md` lists every upstream file this fork modifies. Each of those
+  files carries the header line `Modified in Topview Director (fork of Topview 3D Builder), 2026.`
+
+The fork does not publish packages to PyPI or to any plugin marketplace. The package and plugin names in
+this tree are upstream's, so install from source as shown above.
+
+## Licence
+
+- **Code, schemas and docs:** Apache License 2.0 (`LICENSE`). See `NOTICE` for the upstream notice and this
+  fork's modification statement.
+- **Built-in assets:** CC BY 4.0 (`builtin-assets/LICENSE`), "Scene3D built-in assets © Topview, CC BY 4.0".
+- **Bundled fonts:** SIL OFL 1.1.
+
+---
+
+*The original Topview 3D Builder README follows, unchanged except for this fork section. Its links,
+tutorials, hosted services and install commands belong to the upstream project.*
+
+---
+
 <p align="center">
   <img src="docs/assets/readme-logo.png" alt="Topview 3D Builder" width="150" />
 </p>

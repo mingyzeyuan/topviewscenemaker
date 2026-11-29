@@ -1,0 +1,2295 @@
+/* Topview Director: director workspace styles */
+/* t3d-director-* rules for the Director workspace (D-01..D-09). Concatenated last into dist/styles.css by
+   scripts/finalize-dist.cjs; later Phase 5 plans fill it. Reuse the upstream tokens (tokens.css). */
+
+/* ── viewport overlay ────────────────────────────────────── */
+
+/* Layer over the canvas; ignores the pointer, children that need it set pointer-events: auto. */
+.t3d-director-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--t3d-z-panel);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.t3d-director-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 3px 8px;
+  border-radius: var(--t3d-radius-button);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--t3d-text-secondary);
+  font-family: var(--t3d-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ── bottom panel ────────────────────────────────────────── */
+
+/* .t3d-film-panel supplies the film surface tokens; the Director panel keeps the scene timeline height. */
+.t3d-director-panel {
+  min-height: 44px;
+}
+
+.t3d-director-play {
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 4px;
+  border-radius: 50% !important;
+  background: #fff;
+  color: #111;
+}
+
+.t3d-director-play:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.88);
+  color: #111;
+}
+
+.t3d-director-play:disabled {
+  background: rgba(255, 255, 255, 0.28);
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.t3d-director-play svg {
+  width: 18px;
+  height: 18px;
+}
+
+.t3d-director-timecode {
+  margin-left: 10px;
+  color: var(--t3d-text);
+  font-family: var(--t3d-font-sans);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Cut / Free view toggle (05-11): the film mode segment look, after the timecode. */
+.t3d-director-view {
+  margin-left: 12px;
+}
+
+.t3d-director-badge[data-director-badge='cut'] {
+  color: var(--t3d-text);
+}
+
+.t3d-director-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.t3d-director-actions:empty + .t3d-film-toolbar-divider {
+  display: none;
+}
+
+.t3d-director-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--t3d-film-sunken);
+}
+
+.t3d-director-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--t3d-text-muted);
+  font-size: 12px;
+}
+
+/* ── cut editor (05-10): ruler, cut row, camera lanes, playhead ── */
+
+.t3d-director-body {
+  position: relative;
+}
+
+.t3d-director-grid {
+  position: relative;
+  min-width: 100%;
+  font-family: var(--t3d-font-sans);
+  user-select: none;
+}
+
+.t3d-director-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--t3d-border-subtle);
+}
+
+.t3d-director-row-name {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  overflow: hidden;
+  background: var(--t3d-film-sunken);
+  border-right: 1px solid var(--t3d-border-subtle);
+  color: var(--t3d-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-row-track {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+
+.t3d-director-ruler {
+  cursor: ew-resize;
+}
+
+.t3d-director-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 3px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--t3d-text-muted);
+  font-size: 10px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.t3d-director-cut {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #3a3a3a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.t3d-director-cut.is-selected {
+  background: #4a4a4a;
+  box-shadow: inset 0 0 0 2px var(--t3d-accent);
+  filter: brightness(1.15);
+}
+
+.t3d-director-cut-index {
+  flex: none;
+  color: var(--t3d-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.t3d-director-cut-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 05-23 (D-15): size · move label, clickable, truncates before the camera name does */
+.t3d-director-cut-shot {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--t3d-text-secondary);
+  font: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.t3d-director-cut-shot:hover,
+.t3d-director-cut-shot:focus-visible {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--t3d-text-title);
+}
+
+.t3d-director-locked .t3d-director-cut-shot {
+  cursor: default;
+}
+
+.t3d-director-cut svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  opacity: 0.8;
+}
+
+.t3d-director-boundary {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 9px;
+  margin-left: -4px;
+  cursor: col-resize;
+}
+
+.t3d-director-boundary::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.t3d-director-boundary:hover::after,
+.t3d-director-boundary.is-dragging::after {
+  width: 2px;
+  left: 3px;
+  background: var(--t3d-accent);
+}
+
+.t3d-director-uncovered {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 4px, transparent 4px 9px);
+  pointer-events: none;
+}
+
+.t3d-director-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 16px;
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.t3d-director-group {
+  cursor: pointer;
+}
+
+.t3d-director-group .t3d-director-row-name {
+  color: var(--t3d-text);
+  font-weight: 600;
+}
+
+.t3d-director-twisty {
+  width: 12px;
+  height: 12px;
+  transform: rotate(90deg);
+  transition: transform 0.12s;
+}
+
+.t3d-director-group.is-collapsed .t3d-director-twisty {
+  transform: none;
+}
+
+.t3d-director-lane {
+  background: rgba(255, 255, 255, 0.02);
+  cursor: crosshair;
+}
+
+.t3d-director-used {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  background: #5a5a5a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.t3d-director-used.is-selected {
+  box-shadow: inset 0 0 0 2px var(--t3d-accent);
+  filter: brightness(1.2);
+}
+
+.t3d-director-ghost {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 3px;
+  background: rgba(148, 82, 255, 0.35);
+  box-shadow: inset 0 0 0 1px var(--t3d-accent);
+  pointer-events: none;
+}
+
+.t3d-director-locked .t3d-director-lane,
+.t3d-director-locked .t3d-director-ruler,
+.t3d-director-locked .t3d-director-cut {
+  cursor: default;
+}
+
+.t3d-director-locked .t3d-director-boundary {
+  display: none;
+}
+
+.t3d-director-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  width: 1px;
+  margin-left: -0.5px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.t3d-director-playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  border: 4.5px solid transparent;
+  border-top: 6px solid #fff;
+}
+
+.t3d-director-zoom {
+  width: 88px;
+}
+
+.t3d-director-toggle[aria-pressed='true'] {
+  color: var(--t3d-accent);
+}
+
+.t3d-director-notice {
+  max-width: 280px;
+  overflow: hidden;
+  color: #f0b44c;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-menu {
+  min-width: 170px;
+  max-height: none;
+  /* 05-24: also opened from the viewport overlay, which ignores the pointer */
+  pointer-events: auto;
+}
+
+/* ── cut inspector (05-12) ───────────────────────────────── */
+
+.t3d-director-cut-range {
+  padding: 0 12px 8px;
+  color: var(--t3d-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.t3d-director-field-input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--t3d-border-input);
+  border-radius: 8px;
+  background: var(--t3d-bg-input);
+  color: var(--t3d-text);
+  font-family: var(--t3d-font-sans);
+  font-size: 12px;
+  resize: vertical;
+}
+
+.t3d-director-field-input:disabled {
+  opacity: 0.5;
+}
+
+.t3d-director-field-input[aria-invalid='true'] {
+  border-color: var(--t3d-border-danger);
+}
+
+.t3d-director-number {
+  width: 96px;
+  text-align: right;
+}
+
+.t3d-director-intent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+  color: var(--t3d-text-label);
+  font-size: 12px;
+}
+
+.t3d-director-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.t3d-director-color-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.t3d-director-move-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0 2px;
+  color: var(--t3d-text-secondary);
+  font-size: 12px;
+}
+
+.t3d-director-move-status[data-director-move-status='edited'],
+.t3d-director-move-status[data-director-move-status='out-of-sync'],
+.t3d-director-move-status[data-director-move-status='missing'],
+.t3d-director-move-status[data-director-move-status='deleted-in-studio'],
+.t3d-director-move-status[data-director-move-status='camera-locked'] {
+  color: #f0b44c;
+}
+
+.t3d-director-move-warning {
+  overflow: hidden;
+  color: #f0b44c;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-recompile {
+  margin-top: 6px;
+}
+
+/* 05-14 waypoint labels and handles (Free view). Wrappers sit at the container origin; WaypointLabels' rAF loop
+   moves them with a transform to the projected floor point. --t3d-identity = the character's colour. */
+.t3d-director-waypoint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.t3d-director-waypoint-handle,
+.t3d-director-waypoint-dot,
+.t3d-director-waypoint-start {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.t3d-director-waypoint-handle,
+.t3d-director-waypoint-dot {
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: var(--t3d-identity);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.t3d-director-waypoint-handle {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.t3d-director-waypoint.is-dragging .t3d-director-waypoint-handle {
+  cursor: grabbing;
+}
+
+.t3d-director-waypoint.is-selected .t3d-director-waypoint-handle {
+  outline: 2px solid var(--t3d-accent);
+  outline-offset: 1px;
+}
+
+.t3d-director-waypoint-start {
+  border: 2px solid var(--t3d-identity);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* 05-24 (D-13): the start handle, a waypoint-sized dot with a ring so it reads as "start" */
+.t3d-director-waypoint-start.is-draggable {
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: var(--t3d-identity);
+  box-shadow: 0 0 0 2px var(--t3d-identity), 0 1px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.t3d-director-waypoint.is-dragging .t3d-director-waypoint-start.is-draggable {
+  cursor: grabbing;
+}
+
+.t3d-director-waypoint-label {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--t3d-identity);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--t3d-text);
+  font-family: var(--t3d-font-sans);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.t3d-director-waypoint.is-selected .t3d-director-waypoint-label {
+  border-width: 2px;
+}
+
+.t3d-director-waypoint-chip {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(224, 179, 79, 0.18);
+  color: var(--t3d-warn, #e0b34f);
+  pointer-events: auto;
+  cursor: help;
+}
+
+.t3d-director-path-hint {
+  pointer-events: auto;
+}
+
+/* ── character lanes (05-15): identity chip, path row, waypoint markers ── */
+
+.t3d-director-cast-name {
+  justify-content: space-between;
+}
+
+.t3d-director-cast-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3d-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.t3d-director-cast-button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.t3d-director-cast-button.is-selected {
+  box-shadow: inset 0 0 0 1px var(--t3d-accent);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.t3d-director-chip {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--t3d-identity);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.t3d-director-row-kind {
+  flex: none;
+  color: var(--t3d-text-muted);
+  font-size: 10px;
+}
+
+.t3d-director-path-row {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.t3d-director-depart {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  border: 1px solid var(--t3d-identity);
+  background: var(--t3d-film-sunken);
+}
+
+/* 05-24 (D-13): drag the departure time; a larger hit area than the dot */
+.t3d-director-depart.is-draggable {
+  z-index: 1;
+  cursor: ew-resize;
+}
+
+.t3d-director-depart.is-draggable::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.t3d-director-depart.is-draggable:hover,
+.t3d-director-depart.is-dragging {
+  background: var(--t3d-identity);
+  box-shadow: 0 0 0 2px var(--t3d-accent);
+}
+
+.t3d-director-leg {
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  background: var(--t3d-identity);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.t3d-director-hold {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--t3d-identity) 45%, transparent);
+  pointer-events: none;
+}
+
+.t3d-director-hold.is-selected {
+  box-shadow: inset 0 0 0 1px var(--t3d-accent);
+}
+
+.t3d-director-hold-end {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  bottom: -4px;
+  width: 8px;
+  cursor: col-resize;
+  pointer-events: auto;
+}
+
+.t3d-director-hold-end:hover,
+.t3d-director-hold-end.is-dragging {
+  box-shadow: inset -2px 0 0 var(--t3d-accent);
+}
+
+/* 05-24 (D-14): a waypoint without a wait; drag it right to add one */
+.t3d-director-hold-grip {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  z-index: 2;
+  width: 6px;
+  margin-left: 5px;
+  border-radius: 1px;
+  cursor: col-resize;
+  opacity: 0;
+}
+
+.t3d-director-path-row:hover .t3d-director-hold-grip {
+  opacity: 1;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--t3d-identity) 70%, transparent);
+}
+
+.t3d-director-hold-grip:hover {
+  box-shadow: inset -2px 0 0 var(--t3d-accent);
+}
+
+.t3d-director-marker {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  transform: rotate(45deg);
+  border-radius: 1px;
+  background: var(--t3d-identity);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  cursor: ew-resize;
+}
+
+.t3d-director-marker.is-selected,
+.t3d-director-marker.is-dragging {
+  box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--t3d-accent);
+  filter: brightness(1.3);
+}
+
+.t3d-director-add-path {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 12px;
+  padding: 0 8px;
+  border: 1px dashed color-mix(in srgb, var(--t3d-identity) 70%, transparent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3d-text-secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.t3d-director-add-path:hover:not(:disabled) {
+  color: var(--t3d-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.t3d-director-locked .t3d-director-marker,
+.t3d-director-locked .t3d-director-hold-end {
+  cursor: default;
+}
+
+/* ── waypoint inspector, character Director section, identity colour (05-15) ── */
+
+/* One scroll area: the Director section on top, the upstream character inspector below it. */
+.t3d-director-character-inspector {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--t3d-border-subtle);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.t3d-director-character-inspector > .t3d-inspector {
+  flex: none;
+  overflow: visible;
+  min-height: auto;
+}
+
+.t3d-director-character-section .t3d-inspector-section-body > .t3d-inspector-action {
+  width: 100%;
+}
+
+.t3d-director-hint {
+  padding: 2px 12px 6px;
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.t3d-director-identity-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.t3d-director-identity-foot .t3d-director-hint {
+  padding: 2px 0 6px;
+}
+
+.t3d-director-identity-foot .t3d-inspector-mini {
+  flex: none;
+}
+
+/* ── action / dialogue rows and line blocks (05-16) ── */
+
+.t3d-director-script-name {
+  padding-left: 26px;
+  color: var(--t3d-text-muted);
+  font-size: 10px;
+}
+
+.t3d-director-script-row {
+  cursor: crosshair;
+}
+
+.t3d-director-line {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 3px;
+  padding: 0 6px 0 5px;
+  overflow: hidden;
+  border-left: 3px solid var(--t3d-identity);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--t3d-identity) 18%, #2a2a2a);
+  color: var(--t3d-text);
+  font-size: 10px;
+  cursor: grab;
+}
+
+.t3d-director-line.is-dialogue.is-offscreen {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--t3d-identity) 18%, #2a2a2a) 0 5px, color-mix(in srgb, var(--t3d-identity) 10%, #222) 5px 9px);
+}
+
+.t3d-director-line.is-selected,
+.t3d-director-line.is-dragging {
+  box-shadow: inset 0 0 0 1px var(--t3d-accent);
+  filter: brightness(1.25);
+  z-index: 1;
+}
+
+.t3d-director-line-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.t3d-director-line-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.t3d-director-line-handle.is-start {
+  left: -3px;
+}
+
+.t3d-director-line-handle.is-end {
+  right: 0;
+}
+
+.t3d-director-line-handle:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.t3d-director-line-input {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid var(--t3d-accent);
+  border-radius: 3px;
+  background: var(--t3d-film-surface, #141414);
+  color: var(--t3d-text);
+  font: inherit;
+  font-size: 11px;
+  outline: none;
+  cursor: text;
+}
+
+.t3d-director-locked .t3d-director-script-row,
+.t3d-director-locked .t3d-director-line {
+  cursor: default;
+}
+
+/* ── speech bubbles, subtitle bar, Lines toggle (05-17) ── */
+
+.t3d-director-bubble {
+  position: relative;
+  max-width: 260px;
+  padding: 5px 10px;
+  border: 2px solid var(--t3d-identity);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #111;
+  font-family: var(--t3d-font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.t3d-director-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  transform: rotate(45deg);
+  border-right: 2px solid var(--t3d-identity);
+  border-bottom: 2px solid var(--t3d-identity);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.t3d-director-subtitles {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: min(80%, 720px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.t3d-director-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-family: var(--t3d-font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.t3d-director-subtitle-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-lines-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+/* ── export dialog (05-18) ───────────────────────────────── */
+.t3d-director-export-wrap {
+  display: inline-flex;
+  margin-left: 8px;
+}
+
+.t3d-director-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--t3d-radius-button, 8px);
+  background: var(--t3d-accent-strong);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.t3d-director-export-btn:hover:not(:disabled) {
+  background: var(--t3d-accent-strong-hover);
+}
+
+.t3d-director-export-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.t3d-director-export-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: t3d-director-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes t3d-director-pulse {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+.t3d-director-export-modal .t3d-modal-body {
+  max-height: min(70vh, 720px);
+  overflow: auto;
+}
+
+.t3d-director-export {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--t3d-text);
+  font-size: 12px;
+}
+
+.t3d-director-export-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.t3d-director-export-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-director-export-note,
+.t3d-director-export-intro,
+.t3d-director-export-meta {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--t3d-text-muted);
+}
+
+.t3d-director-export-path {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.t3d-director-export-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--t3d-warn);
+}
+
+.t3d-director-export-elapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-director-export-bar {
+  position: relative;
+  flex-basis: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--t3d-film-line, #232323);
+}
+
+.t3d-director-export-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: var(--t3d-accent);
+  animation: t3d-director-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes t3d-director-indeterminate {
+  from { left: -30%; }
+  to { left: 100%; }
+}
+
+.t3d-director-export-section h3,
+.t3d-director-export-section summary {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t3d-text-label, var(--t3d-text));
+}
+
+.t3d-director-export-section h4 {
+  margin: 8px 0 4px;
+  font-size: 11px;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-director-export-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.t3d-director-export-copy {
+  border: 1px solid var(--t3d-film-line, #333);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3d-text-secondary);
+  padding: 2px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.t3d-director-shots {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.t3d-director-shots th,
+.t3d-director-shots td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--t3d-film-line, #232323);
+  text-align: start;
+  vertical-align: top;
+}
+
+.t3d-director-shots th {
+  color: var(--t3d-text-muted);
+  font-weight: 500;
+}
+
+.t3d-director-shot-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-director-shot-intent {
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-director-shot-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 8px;
+  white-space: nowrap;
+}
+
+.t3d-director-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.t3d-director-shot-line.is-action {
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-director-shot-line em {
+  font-style: normal;
+  color: var(--t3d-text-muted);
+}
+
+.t3d-director-prompt {
+  max-height: 260px;
+  margin: 0;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--t3d-film-sunken, #060606);
+  color: var(--t3d-text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.t3d-director-export-warnings {
+  margin: 0;
+  padding-inline-start: 16px;
+  color: var(--t3d-warn);
+}
+
+.t3d-director-export-warnings code {
+  font-size: 11px;
+}
+
+.t3d-director-export-video {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  border-radius: 8px;
+  background: #000;
+}
+
+.t3d-director-export-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.t3d-director-export-thumbs.is-sheet {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.t3d-director-export-thumbs img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: #111;
+}
+
+.t3d-director-export-error,
+.t3d-director-export-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--t3d-bg-danger, rgba(239, 68, 68, 0.12));
+  color: var(--t3d-text);
+}
+
+.t3d-director-export-error code {
+  color: var(--t3d-danger);
+}
+
+.t3d-director-export-confirm {
+  background: rgba(224, 179, 79, 0.12);
+}
+
+.t3d-director-export-empty {
+  margin: 0;
+  color: var(--t3d-text-muted);
+}
+
+/* ── scene panel (05-19) ─────────────────────────────────── */
+.t3d-director-scene-content {
+  gap: 10px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+
+.t3d-director-scene-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.t3d-director-scene-head .t3d-leftrail-pane-title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-scene-link {
+  flex: none;
+  border: none;
+  background: transparent;
+  color: var(--t3d-accent);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.t3d-director-scene-setting {
+  margin: 0;
+  color: var(--t3d-text-secondary);
+  line-height: 1.4;
+}
+
+.t3d-director-scene-setting.is-empty,
+.t3d-director-scene-empty {
+  margin: 0;
+  color: var(--t3d-text-muted);
+  list-style: none;
+}
+
+.t3d-director-scene-section {
+  color: var(--t3d-text-label, var(--t3d-text-muted));
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.t3d-director-cast {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.t3d-director-cast-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px dashed transparent;
+  border-radius: var(--t3d-radius-item, 12px);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.t3d-director-cast-row.is-over {
+  border-color: var(--t3d-identity);
+  background: color-mix(in srgb, var(--t3d-identity) 14%, transparent);
+}
+
+.t3d-director-cast-row.is-busy {
+  opacity: 0.6;
+}
+
+.t3d-director-cast-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.t3d-director-cast-thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--t3d-film-sunken, #060606);
+  box-shadow: inset 0 0 0 2px var(--t3d-identity);
+}
+
+.t3d-director-cast-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 08-05: the reference inbox under the cast (InboxStrip) */
+.t3d-director-inbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.t3d-director-inbox-refresh {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--t3d-text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.t3d-director-inbox-refresh:hover {
+  color: var(--t3d-text, inherit);
+}
+
+.t3d-director-inbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 48px);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.t3d-director-inbox-item {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--t3d-film-sunken, #060606);
+  cursor: grab;
+}
+
+.t3d-director-inbox-item.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.t3d-director-inbox-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.t3d-director-cast-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--t3d-identity);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.t3d-director-cast-swatch[aria-expanded='true'] {
+  box-shadow: 0 0 0 2px var(--t3d-accent);
+}
+
+.t3d-director-cast-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.t3d-director-cast-label,
+.t3d-director-cast-desc {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-cast-desc {
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+}
+
+.t3d-director-cast-pick {
+  flex: none;
+  color: var(--t3d-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.t3d-director-cast-pick.is-disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.t3d-director-cast-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.t3d-director-cast-form input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--t3d-border-input, #333);
+  border-radius: 4px;
+  background: var(--t3d-bg-input, #111);
+  color: var(--t3d-text);
+  font-size: 12px;
+}
+
+.t3d-director-cast-file {
+  flex-basis: 100%;
+  overflow: hidden;
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-cast-error {
+  margin: 0;
+  color: var(--t3d-danger);
+  font-size: 11px;
+}
+
+.t3d-director-cast-picker {
+  padding-top: 4px;
+  border-top: 1px solid var(--t3d-film-line, #232323);
+}
+
+.t3d-director-tablist {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--t3d-film-line, #232323);
+}
+
+.t3d-director-tab {
+  flex: 1;
+  padding: 6px 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--t3d-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.t3d-director-tab.is-active {
+  border-bottom-color: var(--t3d-accent);
+  color: var(--t3d-text);
+}
+
+.t3d-director-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.t3d-director-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 6px;
+  width: 100%;
+  padding: 5px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3d-text);
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.t3d-director-item:hover {
+  background: var(--t3d-ui-hover);
+}
+
+.t3d-director-item-title {
+  grid-column: 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-item-meta {
+  grid-column: 3;
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.t3d-director-item-sub {
+  grid-column: 2 / -1;
+  padding-inline-start: 12px;
+}
+
+.t3d-director-item-text {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: var(--t3d-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-director-item-warn {
+  color: var(--t3d-warn);
+  font-weight: 500;
+}
+
+/* ── global undo / redo (05-21, D-19): top bar and Director toolbar ── */
+.t3d-global-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.t3d-global-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3d-btn-icon);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.t3d-global-undo-btn:hover:not(:disabled) {
+  background: var(--t3d-ui-hover);
+}
+
+.t3d-global-undo-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* The text pair is wider than the old icons: the Director toolbar sizes its sides by content and the centre
+   (transport, timecode, view) takes the rest; below 1100 px the zoom slider goes (Fit stays), as Film does at 880. */
+.t3d-director-toolbar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+@container (max-width: 1100px) {
+  .t3d-director-zoom {
+    display: none;
+  }
+}
+
+/* ── cut actions (05-22, D-10) and the cut row + insert (D-12) ── */
+/* Add shot, Split, Delete right after the transport, then the toolbar's GlobalUndo pair: one text-button look. */
+.t3d-director-cut-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-left: 6px;
+}
+
+.t3d-director-action-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3d-btn-icon);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.t3d-director-action-btn:hover:not(:disabled) {
+  background: var(--t3d-ui-hover);
+}
+
+.t3d-director-action-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* The cut actions add about 300 px to the centre: the full toolbar needs about 1325 px. At 1340 px or less the
+   timecode drops its total (the title keeps it); at 1100 px or less (the smoke's 1079 px with the inspector open) the
+   toolbar Undo / Redo also drop their icons (text stays) and the buttons tighten. Narrower than that (or with longer
+   labels) the centre wraps to a second row instead of overlapping. */
+.t3d-director-toolbar .t3d-film-toolbar-center {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.t3d-director-timecode-short {
+  display: none;
+}
+
+@container (max-width: 1340px) {
+  .t3d-director-timecode-full {
+    display: none;
+  }
+
+  .t3d-director-timecode-short {
+    display: inline;
+  }
+}
+
+@container (max-width: 1100px) {
+  .t3d-director-timecode,
+  .t3d-director-view {
+    margin-left: 6px;
+  }
+
+  .t3d-director-action-btn,
+  .t3d-director-cut-actions .t3d-global-undo-btn {
+    padding: 0 5px;
+  }
+
+  .t3d-director-cut-actions .t3d-global-undo-btn svg {
+    display: none;
+  }
+}
+
+/* 14 px round + centred on a boundary, at the top of the cut row and above the 9 px boundary handle (z-index 2),
+   so a boundary drag still works below it. Shown on row hover and keyboard focus. */
+.t3d-director-insert {
+  position: absolute;
+  top: 1px;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--t3d-accent);
+  color: #fff;
+  font: 600 12px/14px var(--t3d-font-sans);
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.t3d-director-row:hover .t3d-director-insert:not(:disabled),
+.t3d-director-insert:focus-visible {
+  opacity: 1;
+}
+
+.t3d-director-insert:disabled {
+  cursor: default;
+}
+
+.t3d-director-picker-title {
+  padding: 4px 4px 2px;
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+}
+
+/* ── shot menu and side-top slot (05-23, D-14 / D-15) ────── */
+
+.t3d-director-shot-menu .t3d-director-picker-title:not(:first-child) {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.t3d-director-shot-menu .t3d-dropdown-option[aria-checked='true'] {
+  color: var(--t3d-accent);
+}
+
+.t3d-director-side-top {
+  flex: none;
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.t3d-director-side-top-title {
+  overflow: hidden;
+  padding-bottom: 4px;
+  color: var(--t3d-text-title);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── move bars on the camera lanes (05-26, D-17) ─────────── */
+
+/* below the lane's vertical centre, so a range drag across the lane middle never starts on a bar */
+.t3d-director-move-bar {
+  position: absolute;
+  bottom: 3px;
+  z-index: 1;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--t3d-accent) 70%, #202020);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #fff;
+  cursor: pointer;
+  font-size: 9px;
+  line-height: 9px;
+  white-space: nowrap;
+}
+
+.t3d-director-move-bar.is-edited {
+  background: color-mix(in srgb, var(--t3d-accent) 35%, #202020);
+  box-shadow: none;
+  outline: 1px dashed color-mix(in srgb, var(--t3d-accent) 85%, #fff);
+  outline-offset: -1px;
+}
+
+.t3d-director-move-bar.is-selected {
+  box-shadow: inset 0 0 0 1px #fff;
+}
+
+.t3d-director-move-label {
+  display: block;
+  overflow: hidden;
+  padding: 0 7px;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.t3d-director-move-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.t3d-director-move-edge.is-start {
+  left: 0;
+}
+
+.t3d-director-move-edge.is-end {
+  right: 0;
+}
+
+.t3d-director-move-edge:hover,
+.t3d-director-move-bar.is-dragging .t3d-director-move-edge {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.t3d-director-move-hold {
+  position: absolute;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--t3d-accent) 45%, transparent) 0 4px, transparent 4px 7px);
+  pointer-events: auto;
+}
+
+/* ── Director camera clips in the Scene timeline (05-26, D-17): read-only ── */
+
+.t3d-director-scene-clip {
+  background: color-mix(in srgb, var(--t3d-accent) 45%, var(--t3d-clip-camera));
+  color: var(--t3d-clip-camera-text);
+  cursor: pointer;
+}
+
+.t3d-director-scene-clip.is-hold {
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--t3d-accent) 30%, var(--t3d-clip-camera)) 0 6px, var(--t3d-clip-camera) 6px 10px);
+}
+
+.t3d-director-scene-note {
+  max-width: 260px;
+  padding-top: 8px;
+  transform: translateY(calc(-100% - 4px));
+  /* the dropdown entry animation also sets transform */
+  animation: none;
+}
+
+.t3d-director-scene-note-text {
+  padding: 0 12px 6px;
+  color: var(--t3d-text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+/* 05.1-01 (D-03): Lock all props / Unlock all above the Object panel search field, in the left-rail style. */
+.t3d-object-lock-bar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.t3d-object-lock-row {
+  display: flex;
+  gap: 6px;
+}
+
+.t3d-object-lock-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  background: var(--t3d-bg-input);
+  color: var(--t3d-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t3d-object-lock-btn:hover:not(:disabled) {
+  background: var(--t3d-bg-hover);
+}
+
+.t3d-object-lock-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* 09-04: scene templates (Save as template, Insert template, the picker) */
+.t3d-template-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.t3d-template-notice {
+  max-width: 260px;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--t3d-text-secondary);
+}
+
+/* 09-06: Insert template (and Save in the scene panel) on their own full-width line; the notice wraps below */
+.t3d-template-line {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* the description Tooltip wraps the button in .t3d-tooltip-hit (display: contents; inline-flex when disabled) */
+.t3d-template-line .t3d-object-lock-btn {
+  flex: none;
+  width: 100%;
+}
+
+.t3d-template-line > .t3d-tooltip-hit.is-disabled {
+  display: flex;
+  width: 100%;
+}
+
+.t3d-director-scene-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.t3d-director-scene-actions .t3d-template-wrap,
+.t3d-director-scene-actions .t3d-template-line {
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.t3d-director-scene-actions .t3d-director-scene-link {
+  padding: 0;
+  text-align: left;
+}
+
+.t3d-template-line .t3d-template-notice,
+.t3d-director-scene-actions .t3d-template-notice {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.t3d-template-notice.is-warn {
+  color: var(--t3d-warn);
+}
+
+.t3d-template-notice.is-error {
+  color: var(--t3d-danger);
+}
+
+.t3d-template-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 320px;
+  color: var(--t3d-text);
+  font-size: 12px;
+}
+
+.t3d-template-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-template-input {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--t3d-border-subtle);
+  border-radius: 8px;
+  background: var(--t3d-bg-input);
+  color: var(--t3d-text);
+  font: inherit;
+}
+
+.t3d-template-exists,
+.t3d-template-note {
+  margin: 0;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-template-error {
+  margin: 0;
+  color: var(--t3d-danger);
+  word-break: break-word;
+}
+
+.t3d-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.t3d-template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--t3d-border-subtle);
+  border-radius: 8px;
+  background: var(--t3d-bg-input);
+  color: var(--t3d-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.t3d-template-card:hover:not(:disabled) {
+  border-color: var(--t3d-accent);
+}
+
+.t3d-template-card:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.t3d-template-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+}
+
+.t3d-template-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.t3d-template-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-template-meta {
+  color: var(--t3d-text-muted);
+  font-size: 11px;
+}
+
+/* ── 10-05: Models drawer (top-bar button, independent floating panel, D-03) ── */
+
+.t3d-model-library-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.t3d-model-library-drawer {
+  position: fixed;
+  top: 52px;
+  left: 12px;
+  z-index: var(--t3d-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  max-height: calc(100vh - 72px);
+  border: 1px solid var(--t3d-border-subtle);
+  border-radius: var(--t3d-radius-panel);
+  background: var(--t3d-bg-panel);
+  box-shadow: var(--t3d-shadow-dialog);
+  color: var(--t3d-text);
+  font-size: 12px;
+}
+
+.t3d-model-library-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 6px;
+}
+
+.t3d-model-library-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.t3d-model-library-close,
+.t3d-model-library-more {
+  border: 0;
+  background: transparent;
+  color: var(--t3d-text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.t3d-model-library-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow: hidden;
+}
+
+.t3d-model-library-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.t3d-model-library-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.t3d-model-library-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.t3d-model-library-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--t3d-border-subtle);
+  border-radius: 999px;
+  background: var(--t3d-bg-button);
+  color: var(--t3d-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.t3d-model-library-chip[aria-pressed="true"] {
+  background: var(--t3d-bg-hover);
+  color: var(--t3d-text);
+}
+
+.t3d-model-library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.t3d-model-library-card {
+  position: relative;
+  min-width: 0;
+}
+
+.t3d-model-library-place {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid var(--t3d-border-subtle);
+  border-radius: var(--t3d-radius-button);
+  background: var(--t3d-bg-button);
+  color: var(--t3d-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.t3d-model-library-place:hover:not(:disabled) {
+  background: var(--t3d-bg-hover);
+}
+
+.t3d-model-library-place:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.t3d-model-library-place img,
+.t3d-model-library-nocover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: #6b6b6b;
+  object-fit: cover;
+  color: var(--t3d-text-secondary);
+  font-size: 10px;
+}
+
+.t3d-model-library-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-model-library-cat {
+  overflow: hidden;
+  color: var(--t3d-text-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.t3d-model-library-more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.t3d-model-library-menu {
+  position: absolute;
+  top: 26px;
+  right: 4px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 110px;
+  padding: 4px;
+  border: 1px solid var(--t3d-border-subtle);
+  border-radius: var(--t3d-radius-button);
+  background: var(--t3d-bg-panel);
+  box-shadow: var(--t3d-shadow-float);
+}
+
+.t3d-model-library-menu button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3d-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.t3d-model-library-menu button:hover {
+  background: var(--t3d-bg-hover);
+}
+
+.t3d-model-library-drop {
+  margin: 0;
+  padding: 8px;
+  border: 1px dashed var(--t3d-border-subtle);
+  border-radius: var(--t3d-radius-button);
+  color: var(--t3d-text-muted);
+  text-align: center;
+}
+
+.t3d-model-import {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.t3d-model-import-hint {
+  color: var(--t3d-text-muted);
+}
+
+.t3d-model-import-target {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--t3d-text-secondary);
+}
+
+.t3d-model-import-target legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.t3d-model-import-target label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

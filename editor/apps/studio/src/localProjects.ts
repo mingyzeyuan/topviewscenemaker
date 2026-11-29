@@ -1,12 +1,14 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 // CLI 项目入口（仅服务端）。TOPVIEW3D_PROJECTS 列出项目目录（用系统路径分隔符隔开）。
 // 读取 .topview-3d/document.json 与 fcurves.json。保存时调用 topview-3d-cli project adopt，
 // 把 Studio 的编辑写回实体库，之后 Agent 再读这份项目就是编辑后的结果。
-import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { summarizeDraft, type DraftSummary } from './draftStore'
+import { keyedProjectId } from './projectKey'
+import { cliCacheEnv, pinnedCacheDir, resolveFolders } from './settings'
 import { StudioError } from './locale/catalog'
 
 export interface LocalProject {
@@ -19,20 +21,14 @@ export function projectStateDir(root: string): string | null {
   return existsSync(path.join(dir, 'document.json')) ? dir : null
 }
 
-function cacheDir(): string {
-  const override = process.env.TOPVIEW3D_CACHE_DIR?.trim()
-  if (override) return override
-  if (process.platform === 'darwin') return path.join(homedir(), 'Library', 'Caches', 'topview-3d-cli')
-  if (process.platform === 'win32') {
-    const base = process.env.LOCALAPPDATA || path.join(homedir(), 'AppData', 'Local')
-    return path.join(base, 'topview-3d-cli', 'Cache')
-  }
-  return path.join(process.env.XDG_CACHE_HOME || path.join(homedir(), '.cache'), 'topview-3d-cli')
+/** Pinned at first use from the settings rule (D-08): the registry and bridge token never move while Studio runs. */
+export function cacheDir(): string {
+  return pinnedCacheDir()
 }
 
-/** Same id the CLI puts in the Studio URL: sha256 of the absolute path, first 16 hex chars. */
+/** Same id the CLI puts in the Studio URL: sha256 of the absolute path, /mnt/<d> spelled <D>:\ (projectKey), first 16 hex chars. */
 export function projectId(root: string): string {
-  return `cli-${createHash('sha256').update(root).digest('hex').slice(0, 16)}`
+  return keyedProjectId(root)
 }
 
 /** 路径保持 CLI 写入时的原样：id 要和 CLI 算的一致，Windows 上 Node 再解析一遍可能改变盘符或大小写。 */
@@ -51,7 +47,25 @@ export function projectRoots(): string[] {
   } catch {
     // No shared registry yet.
   }
+  scanProjectsFolder(roots)
   return [...roots]
+}
+
+/** D-09: scenes directly inside the settings projects folder are listed without registration. */
+function scanProjectsFolder(roots: Set<string>): void {
+  let folder: string | null
+  let names: string[]
+  try {
+    folder = resolveFolders().projects.path
+    names = folder ? readdirSync(folder) : []
+  } catch {
+    return // invalid settings or a missing folder: the registry list stays as it is
+  }
+  const known = new Set([...roots].map(keyedProjectId))
+  for (const name of names) {
+    const root = path.join(folder!, name)
+    if (projectStateDir(root) && !known.has(keyedProjectId(root))) remember(roots, root)
+  }
 }
 
 export function listProjects(): LocalProject[] {
@@ -107,7 +121,9 @@ export function adoptProjectEdit(id: string, payload: { document?: unknown; fcur
   const file = path.join(dir, 'edit.json')
   try {
     writeFileSync(file, JSON.stringify(payload))
-    execFileSync(command, [...prefix, 'project', 'adopt', project.root, file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+    execFileSync(command, [...prefix, 'project', 'adopt', project.root, file], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...cliCacheEnv() },
+    })
   } catch (error) {
     const stderr = error && typeof error === 'object' && 'stderr' in error ? String((error as { stderr?: unknown }).stderr) : ''
     throw new Error(stderr.trim() || (error instanceof Error ? error.message : String(error)))

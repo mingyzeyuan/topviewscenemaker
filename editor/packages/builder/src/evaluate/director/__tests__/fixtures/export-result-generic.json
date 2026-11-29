@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "project": "<ROOT>",
+  "revision": 5,
+  "sceneSequence": 24,
+  "exportId": "fixture",
+  "exportDir": "<ROOT>\\.topview-3d\\exports\\fixture",
+  "manifest": "<ROOT>\\.topview-3d\\exports\\fixture\\manifest.json",
+  "profile": "generic",
+  "figures": "proxy",
+  "whitebox": {
+    "file": "<ROOT>\\.topview-3d\\exports\\fixture\\whitebox.mp4",
+    "frames": 360,
+    "width": 456,
+    "height": 256
+  },
+  "scene": "<ROOT>\\.topview-3d\\exports\\fixture\\scene.json",
+  "plates": [
+    "<ROOT>\\.topview-3d\\exports\\fixture\\plates\\plate_cam_follow_f0.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\plates\\plate_cam_follow_f71.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\plates\\plate_cam_follow_f143.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\plates\\plate_cam_master_f144.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\plates\\plate_cam_ots_f276.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\plates\\plate_cam_cu_zhang_f300.png"
+  ],
+  "sheets": [
+    "<ROOT>\\.topview-3d\\exports\\fixture\\sheets\\cut-phase31_camera__c_c1.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\sheets\\cut-phase31_camera__c_c2.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\sheets\\cut-phase31_camera__c_c3.png",
+    "<ROOT>\\.topview-3d\\exports\\fixture\\sheets\\cut-phase31_camera__c_c4.png"
+  ],
+  "blockedRequests": [],
+  "warnings": [
+    {
+      "code": "LINE_CROSSES_CUT",
+      "clipId": "phase31_camera__l_cross",
+      "cutId": "phase31_camera__c_c2"
+    },
+    {
+      "code": "PLATE_SETTING_EMPTY",
+      "plates": 6
+    }
+  ]
+}

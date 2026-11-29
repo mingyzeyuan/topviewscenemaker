@@ -1,9 +1,11 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useState, type ReactElement } from 'react'
 import { useDirector } from '../../bridge/DirectorContext'
 import { useT } from '../../locale'
 import { buildNodeSelection, nodeIdsOf, toggleNodeIds } from '../../stores/nodeSelection'
 import { cx } from '../common/cx'
 import { Tooltip } from '../common/Tooltip'
+import { ObjectLockBar } from '../director/ObjectLockBar'
 import { IconCamera, IconCharacter, IconEye, IconEyeOff, IconLock, IconObject, IconProp, IconUnlock } from './icons'
 import { SearchField } from './SearchField'
 import { buildObjectRows, treeIconKind, type TreeRow } from './utils'
@@ -30,6 +32,7 @@ export function ObjectTree(): ReactElement {
 
   return (
     <div className="t3d-leftrail-object">
+      <ObjectLockBar readOnly={film || writeLocked} />
       <SearchField value={query} placeholder={t('library.searchObjects')} onChange={setQuery} />
       <div className="t3d-leftrail-tree">
         {rows.map((row) => (

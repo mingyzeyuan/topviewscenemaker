@@ -1,5 +1,8 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
+import { attachDirectorHost } from './directorClient'
 import { translateStudio } from './locale'
 import { navigationHintPreference } from './navigationHintPreference'
+import type { AdoptResult, OverwrittenItem, ProjectRevision, ProjectState } from './projectSyncTypes'
 import {
   normalizeAssetKey,
   type AssetFacets,
@@ -7,6 +10,8 @@ import {
   type AssetQuery,
   type CharacterLibEntry,
   type DirectorDocument,
+  type DirectorHost,
+  type DirectorInboxHost,
   type HostAdapter,
   type MediaRef,
   type MotionLibEntry,
@@ -74,6 +79,10 @@ function keyUrl(key: string): string {
 
 export type LocalDocumentSource = 'draft' | 'project'
 
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
 /**
  * 纯本地宿主：草稿走 /api/drafts，CLI 项目走 /api/projects。两边都可以保存。
  * 素材搜索与文件都来自本机素材清单（/api/local-assets）。没有登录，也不访问外网。
@@ -84,16 +93,100 @@ export class LocalHostAdapter implements HostAdapter<DirectorDocument> {
 
   readonly readOnly: boolean
   private readonly base: string
+  private readonly source: LocalDocumentSource
+  /** Topview Director: what Studio last loaded or sent for a CLI project (three-way merge base). */
+  projectBase: { document: DirectorDocument, fcurves: unknown, sceneSequence: number } | null = null
+  /** Set when a merged save reports agent changes Studio has not loaded yet. */
+  reloadPending = false
+  private pendingFcurves: { documentId: string, fcurves: unknown } | null = null
+  private overwrittenListeners = new Set<(items: OverwrittenItem[]) => void>()
+  /** Topview Director: CLI projects save document + fcurves + base in one request; drafts leave this undefined. */
+  saveDocumentState?: (documentId: string, doc: DirectorDocument, fcurves: unknown) => Promise<void>
+  /** Topview Director: DirectorHost (directorHostOf) for CLI projects only; drafts leave these undefined -> null. */
+  directorExportPreview?: DirectorHost['directorExportPreview']
+  directorExportStart?: DirectorHost['directorExportStart']
+  directorExportStatus?: DirectorHost['directorExportStatus']
+  directorExportCancel?: DirectorHost['directorExportCancel']
+  directorFileUrl?: DirectorHost['directorFileUrl']
+  directorOpenFolder?: DirectorHost['directorOpenFolder']
+  directorBindReference?: DirectorHost['directorBindReference']
+  directorShow?: DirectorHost['directorShow']
+  /** Topview Director 08-05: DirectorInboxHost (directorInboxOf) for CLI projects only. */
+  directorInboxList?: DirectorInboxHost['directorInboxList']
+  directorInboxFileUrl?: DirectorInboxHost['directorInboxFileUrl']
+  directorBindInbox?: DirectorInboxHost['directorBindInbox']
 
   constructor(source: LocalDocumentSource = 'draft') {
     this.readOnly = false
     this.base = source === 'project' ? '/api/projects' : '/api/drafts'
+    this.source = source
+    if (source === 'project') {
+      this.saveDocumentState = (documentId, doc, fcurves) => this.saveProjectState(documentId, doc, fcurves)
+    }
+    attachDirectorHost(this, source, (input, init) => fetch(input, init))
   }
 
   async loadDocument(documentId: string): Promise<DirectorDocument> {
+    if (this.source === 'project') {
+      // One `document get` read: document, fcurves and sceneSequence belong to the same commit.
+      const state = await this.fetchProjectState(documentId)
+      const doc = state.document as DirectorDocument
+      if (doc?.type !== 'biz/scene3d-director-document') throw new Error(translateStudio('未知草稿类型: {{type}}', { type: String(doc?.type) }))
+      this.acceptProjectState(state)
+      this.pendingFcurves = { documentId, fcurves: state.fcurves }
+      return doc
+    }
     const doc = (await fetchJson(`${this.base}/${documentId}`)) as DirectorDocument
     if (doc.type !== 'biz/scene3d-director-document') throw new Error(translateStudio('未知草稿类型: {{type}}', { type: String(doc.type) }))
     return doc
+  }
+
+  /** Topview Director: listener gets the agent items a save replaced (kept in project history). */
+  onOverwritten(listener: (items: OverwrittenItem[]) => void): () => void {
+    this.overwrittenListeners.add(listener)
+    return () => {
+      this.overwrittenListeners.delete(listener)
+    }
+  }
+
+  /** Cheap poll of the project's sceneSequence; null while busy, unknown or unreachable. */
+  async fetchProjectRevision(documentId: string): Promise<ProjectRevision | null> {
+    try {
+      const res = await fetch(`/api/projects/${documentId}/revision`, { cache: 'no-store' })
+      return res.ok ? ((await res.json()) as ProjectRevision) : null
+    } catch {
+      return null
+    }
+  }
+
+  async fetchProjectState(documentId: string): Promise<ProjectState> {
+    return (await fetchJson(`/api/projects/${documentId}/state`)) as ProjectState
+  }
+
+  /** Call after Studio applies a state it fetched itself (agent reload): that state becomes the merge base. */
+  acceptProjectState(state: ProjectState): void {
+    this.projectBase = {
+      document: clone(state.document as DirectorDocument),
+      fcurves: clone(state.fcurves),
+      sceneSequence: state.sceneSequence,
+    }
+    this.reloadPending = false
+  }
+
+  private async saveProjectState(documentId: string, doc: DirectorDocument, fcurves: unknown): Promise<void> {
+    const base = this.projectBase
+    const body = {
+      document: doc,
+      fcurves,
+      ...(base ? { base: { document: base.document, fcurves: base.fcurves }, baseSequence: base.sceneSequence } : {}),
+    }
+    const res = await fetch(`/api/projects/${documentId}/state`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    if (!res.ok) throw new Error(translateStudio('保存失败: HTTP {{status}}', { status: res.status }))
+    const result = (await res.json()) as AdoptResult
+    // Pitfall 1: the next base is what Studio SENT, never the merged disk state (that would hide agent edits).
+    this.projectBase = { document: clone(doc), fcurves: clone(fcurves), sceneSequence: result.sceneSequence }
+    if (result.externalChanges > 0) this.reloadPending = true
+    if (result.overwritten.length) this.overwrittenListeners.forEach((listener) => listener(result.overwritten))
   }
 
   saveDocument?: (documentId: string, doc: DirectorDocument) => Promise<void> = async (documentId, doc) => {
@@ -107,6 +200,12 @@ export class LocalHostAdapter implements HostAdapter<DirectorDocument> {
   }
 
   async loadFCurves(documentId: string): Promise<unknown | null> {
+    if (this.source === 'project' && this.pendingFcurves?.documentId === documentId) {
+      // Same snapshot as the document loadDocument just returned.
+      const { fcurves } = this.pendingFcurves
+      this.pendingFcurves = null
+      return fcurves
+    }
     try { return await fetchJson(`${this.base}/${documentId}/fcurves`) } catch { return null }
   }
 

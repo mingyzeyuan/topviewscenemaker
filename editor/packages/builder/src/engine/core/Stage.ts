@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { EditorViewDirection } from '../interact/camera/axisView'
 import * as THREE from 'three'
 import { cameraNumericAspect } from '../../contract/cameraAspect'
@@ -552,8 +553,8 @@ export class Stage implements DirectorEngine, PathViewHost {
     return this.picker.pickNodeHit(this, x, y)?.id ?? null
   }
 
-  pickNodeHit(x: number, y: number): { id: string; dist: number } | null {
-    return this.picker.pickNodeHit(this, x, y)
+  pickNodeHit(x: number, y: number, opts?: { includeLocked?: boolean }): { id: string; dist: number } | null {
+    return this.picker.pickNodeHit(this, x, y, opts)
   }
 
   pickCameraHit(x: number, y: number): { id: string; dist: number } | null {

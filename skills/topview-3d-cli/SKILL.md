@@ -1,17 +1,18 @@
 ---
 name: topview-3d-cli
 description: >
-  Block out, edit, check and render 3D staging scenes on the local machine with the topview-3d-cli command:
-  simple primitive props, built-in mannequin characters, static library poses, story cameras plus a
-  bird's-eye layout camera, numerical checks and PNG renders; building and rendering run offline in a
-  project directory. After the renders it offers an image or video generation from the frames, run only
-  once the user confirms.
+  Block out, direct, check and render 3D staging scenes locally with the topview-3d-cli command:
+  primitive props, mannequin characters, static poses, named cameras plus a bird's-eye
+  layout camera, character movement paths, a cut list with shot notes, action and dialogue lines,
+  scene lint, per-cut review sheets and PNG renders, offline in a project directory. It then offers
+  image or video generation, run only once the user confirms.
   Use when the user asks to stage, block out, lay out or storyboard a scene in 3D; place people,
-  props or cameras; pose characters; check framing, grounding, spacing or collisions; render views
-  of a scene as a reference for video generation; or works in a directory that contains
-  `.topview-3d/`. Also use when a topview-3d-cli command fails or topview-3d-cli still has to be installed.
-  The Codex plugin is shown as Topview 3D Builder. Change the 3D scene only with topview-3d-cli.
-  After a scene is built, open the local Studio in the In-App Browser to view it, not to edit it.
+  props or cameras; pose characters; plan who walks where, which camera is live when, or who does
+  and says what; check framing, spacing, collisions or timing; render views as a reference for
+  video generation; or works in a directory that contains `.topview-3d/`. Also use when a
+  topview-3d-cli command fails or still has to be installed.
+  The Codex plugin is shown as Topview 3D Builder. Change the scene only with topview-3d-cli; open
+  the local Studio in the In-App Browser only to view it.
 ---
 
 # topview-3d-cli
@@ -26,8 +27,9 @@ Scope in this version: primitive props, the four built-in characters (Child, You
 121 static poses, static cameras and root keyframes. There is **no motion library**: never promise
 walk cycles or other body animation. To suggest movement, give the character a fitting static pose
 (for example a walking stride) and, only when the user asks for movement, add
-`transform.position` / `transform.rotation` keyframes (see `references/edit.md`). Preserve existing
-animation and editorial data rather than extending them.
+`transform.position` / `transform.rotation` keyframes (see `references/edit.md`). Waypoint paths
+move a character's root over the ground while the body keeps its pose; author paths, cuts and
+action and dialogue lines with the `director` commands in `references/director.md`.
 
 ## Step 1: check the environment
 
@@ -40,9 +42,16 @@ topview-3d-cli doctor --json
 It always exits 0; gate on the top-level `ok`. When `ok` is false, read each failing
 `checks.<name>.hint` and follow `references/doctor-browser.md`:
 
+- **In WSL**, when `topview-3d-cli` is the bridge wrapper (`references/wsl-bridge.md`), use it as
+  is; do not look for or install another copy, and never use a venv path.
+- **On Windows with a home install**, the CLI is `<home>\bin\topview-3d-cli.cmd` (the deployed
+  copy, for example `F:\Topview\bin\topview-3d-cli.cmd` on a standard install); use it before looking for
+  the shared environment below.
+- **Folders:** run `topview-3d-cli settings show` to see the projects, exports and inbox folders.
+  Read them only: never run `topview-3d-cli settings set` unless the user asks.
 - **`topview-3d-cli` not found:** it is installed once per machine, in an environment every project
   shares. Look there before installing anything: `~/.local/share/topview-3d-cli/venv/bin/topview-3d-cli`
-  on macOS and Linux, `$env:LOCALAPPDATA\topview-3d-cli\venv\Scripts\topview-3d-cli.exe` on Windows.
+  on macOS and Linux (not in WSL), `$env:LOCALAPPDATA\topview-3d-cli\venv\Scripts\topview-3d-cli.exe` on Windows.
   When it exists and its `doctor --json` reports the `cliVersion` of this skill's pin,
   `topview-3d-cli==0.1.8`, use that path for every command.
   Otherwise install it once as `references/doctor-browser.md` describes (Installing topview-3d-cli).
@@ -86,11 +95,13 @@ It always exits 0; gate on the top-level `ok`. When `ok` is false, read each fai
 ## Each session starts with context
 
 ```bash
-topview-3d-cli project status <dir>            # or: topview-3d-cli project init <dir> for a new scene
+topview-3d-cli project status <dir>            # or, for a new scene: topview-3d-cli project init ticket-hall
 topview-3d-cli document get <dir> --summary    # nodes, cameras, sceneSequence
 topview-3d-cli bom get <dir>                   # the plan record: intent, relations, cameras, verification
 ```
 
+A bare name such as `ticket-hall` creates the scene in the projects folder and returns its `project`
+path (use it as `<dir>`) and Studio `url`; a full path still creates the scene in any other folder.
 Read them before planning; re-read only after your own writes or a conflict. `topview-3d-cli document get
 <dir> --entity <nodeId>` returns one full node or clip.
 
@@ -107,7 +118,7 @@ By default, complete one stage below, make its result reviewable, then ask wheth
 to continue to the named next stage or revise the current result. Wait for their answer before
 starting that next stage. Do not silently run the entire table and ask only after rendering.
 This applies to new scenes, edits and revisions, including the final delivery.
-Exception: once the user authorizes video generation for the current task, Stage 10 proceeds through
+Exception: once the user authorizes video generation for the current task, Stage 11 proceeds through
 preparation, service submission and delivery without further stage-boundary approval questions.
 This authorization covers the current generation round, not every future version of the 3D plan.
 If feedback sends the work back to the scene, model, pose or camera stages, complete and verify the
@@ -141,7 +152,7 @@ already answers that choice; see `references/generate.md`.
 - If the user explicitly asks to complete several stages or the whole workflow without pauses,
   honor that scope and ask at its end instead. Do not repeatedly reconfirm stages they have already
   approved. Ordinary “build a scene” requests use the guided stage boundaries above.
-- At the rendered-output handoff, follow Stage 10: prepare and show the generation prompt. Ask whether
+- At the rendered-output handoff, follow Stage 11: prepare and show the generation prompt. Ask whether
   to generate only if the user has not already authorized generation from this version. An explicit
   request such as “render and generate the video” already authorizes it. After authorization, use
   progress updates rather than repeated approval questions about preparation or execution.
@@ -154,23 +165,33 @@ already answers that choice; see `references/generate.md`.
 | 4. People | Pick from the built-in characters; place before posing | `references/add-character.md` |
 | 5. Pose | Reviewed text mappings; seat fitting | `references/pose.md` |
 | 6. Cameras | Mandatory bird's-eye overview plus story coverage scaled to the number of people | `references/camera.md` |
-| 7. Edit | Change only what was asked; batch syntax; keyframes | `references/edit.md` |
-| 8. Check | Numbers, renders, look at the PNGs, revise | `references/checks.md` |
-| 9. Studio | Open the finished scene in the local Studio with the In-App Browser | `references/doctor-browser.md` |
-| 10. Generate | Write and show the prompt; obtain generation authorization once if missing, then generate and record the result without repeated confirmation | `references/generate.md`, `references/video-prompt.md` |
+| 7. Direct | Paths, cut list with shot notes, action and dialogue, scene script, cameras by intent, camera moves; lint and per-cut review; neutral export bundle (whitebox, sheets, environment images, references, `scene.json`), generated images back as references. The whole brief-to-export flow with its stops: `references/director-flow.md` | `references/director.md`, `references/director-export.md` |
+| 8. Edit | Change only what was asked; batch syntax; keyframes | `references/edit.md` |
+| 9. Check | Numbers, renders, look at the PNGs, revise | `references/checks.md` |
+| 10. Studio | Open the finished scene in the local Studio with the In-App Browser | `references/doctor-browser.md` |
+| 11. Generate | Write and show the prompt; obtain generation authorization once if missing, then generate and record the result without repeated confirmation | `references/generate.md`, `references/video-prompt.md` |
 
 ## After the frames are ready
 
-Stage 10 is part of every workflow that ends in a rendered video or frames: do not close the session on
+Stage 11 is part of every workflow that ends in a rendered video or frames: do not close the session on
 the renders without it. Read `references/generate.md` and follow it. As soon as the video is rendered, you
 write the generation prompt yourself, without being asked, by following `references/video-prompt.md`,
 show it to the user, and ask whether to generate if authorization for this version is missing. Once authorized,
 complete service selection, generation and result recording without repeated approval prompts.
 A video generation uses the rendered or exported video as its reference.
+In this build there is no hosted generation service: after `topview-3d-cli director export`, stop,
+give the user the bundle path and ask; never configure a service yourself.
 
-Building, checking and rendering stay offline. Stage 10 is the only stage that may reach an outside
+Building, checking and rendering stay offline. Stage 11 is the only stage that may reach an outside
 service, within the user's authorized generation task. Never contact a generation
-service from any other stage.
+service from any other stage. The director tools never generate: `topview-3d-cli director export`
+writes a neutral bundle, generation (image styling, video rendering) happens outside the tool with
+any model the user picks, and generated images come back as references with
+`topview-3d-cli director ref` before the next export (`references/director-export.md`).
+
+The CLI is the agent interface for building, directing and exporting: drive those stages through
+`topview-3d-cli` commands and this skill. The tool has no MCP server of its own; a generation
+service set up in Stage 11 is separate from it.
 
 Asset search rules for props, characters and poses are in `references/asset-selection.md`.
 Installation, the browser and sandbox limits are in `references/doctor-browser.md`.
@@ -179,7 +200,7 @@ Installation, the browser and sandbox limits are in `references/doctor-browser.m
 
 | Need | Command |
 | --- | --- |
-| New project / state | `topview-3d-cli project init <dir>`, `topview-3d-cli project status <dir>` |
+| New project / state | `topview-3d-cli project init ticket-hall` (bare name: creates it in the projects folder; a full path works for other folders), `topview-3d-cli project status <dir>` |
 | Read the document | `topview-3d-cli document get <dir> --summary`, `topview-3d-cli document get <dir> --entity <id>` |
 | Add, change, delete nodes | `topview-3d-cli node batch <dir> changes.json [--dry-run]`, `topview-3d-cli node delete <dir> <id>` |
 | Low-level operations (scene settings, keyframes) | `topview-3d-cli document apply <dir> ops.json [--dry-run]` |
@@ -187,6 +208,23 @@ Installation, the browser and sandbox limits are in `references/doctor-browser.m
 | Pose list | `topview-3d-cli pose catalog [--category sit]` |
 | Pose people | `topview-3d-cli pose batch <dir> poses.json [--dry-run]`, `topview-3d-cli pose apply <dir> <nodeId> <poseId>` |
 | Camera presets | `topview-3d-cli camera presets` |
+| Read paths, cuts and lines (flow from brief to export: `references/director-flow.md`) | `topview-3d-cli director show <dir>` |
+| Scene length | `topview-3d-cli director timeline <dir> --duration 10` |
+| Write a whole scene (paths, cuts, lines) | `topview-3d-cli director apply <dir> scene.json [--dry-run]` |
+| Change one path, the cut list or one line | `topview-3d-cli director path <dir> path.json`, `topview-3d-cli director cuts <dir> cuts.json`, `topview-3d-cli director line <dir> --character ...` |
+| Remove a path or a line | `topview-3d-cli director path-clear <dir> <character>`, `topview-3d-cli director line-remove <dir> <lineId>` |
+| Change or remove one cut | `topview-3d-cli director cut <dir> --id ... [--camera ...] [--start ... --end ...] [--size ...]`, `topview-3d-cli director cut-remove <dir> <cutId>` |
+| Identity colour of a character | `topview-3d-cli director character <dir> --node ... --color ...` |
+| Lock the set | `topview-3d-cli director lock <dir> --all-props`, `topview-3d-cli director lock <dir> --node ... [--unlock]` |
+| Place a camera from a shot description | `topview-3d-cli director frame <dir> --camera ... --subject ... --size ...` |
+| Give a cut a camera move | `topview-3d-cli director move <dir> --cut ... --move ...` |
+| Recompile camera moves | `topview-3d-cli director move-sync <dir> [--force]` |
+| Check the scene over time | `topview-3d-cli director lint <dir> [--measure]` |
+| Review sheet per cut | `topview-3d-cli director review <dir> [--cut <id>]` |
+| Bind a reference image, also one generated outside the tool, to a character or the scene (`references/director-export.md`) | `topview-3d-cli director ref <dir> --node ... --image <file> --description ...`, `topview-3d-cli director ref <dir> --scene --image <file> --description ...` |
+| Remove a reference binding | `topview-3d-cli director ref-remove <dir> --node ...`, `topview-3d-cli director ref-remove <dir> --scene --id ...` |
+| Set the scene's setting line before export | `topview-3d-cli director setting <dir> --text ...` |
+| Export the cut list as a neutral bundle with `scene.json` (`--profile h3` adds H3 segments and prompts) | `topview-3d-cli director export <dir> [--dry-run]` |
 | Numbers without a browser | `topview-3d-cli evaluate <dir> [plan.json] [--frames 0,24] [--camera <id>]` |
 | Mesh measurements | `topview-3d-cli inspect nodes <dir> <id>... [--frame N]` |
 | Numbers plus renders per camera | `topview-3d-cli inspect views <dir> --camera <id> ... --primary <id>` |
@@ -194,7 +232,8 @@ Installation, the browser and sandbox limits are in `references/doctor-browser.m
 | Find a rendered PNG | `topview-3d-cli renders list <dir>`, `topview-3d-cli renders show <dir> [runId] [--frame N]` |
 | Plan record | `topview-3d-cli bom get <dir>`, `topview-3d-cli bom checkpoint <dir> patch.json` |
 | Structural validation | `topview-3d-cli document validate <dir>` |
-| Open in Studio | `topview-3d-cli studio open <dir>`, then open the returned `url` in the In-App Browser |
+| Agent values a Studio save overwrote; put one back (ask the user first) | `topview-3d-cli project history <dir> [--limit N]`, `topview-3d-cli project restore <dir> <historyId>` |
+| Open in Studio | `topview-3d-cli studio open <dir>`, then open the returned `url` in the In-App Browser (from WSL it registers with the user's running Studio, `references/wsl-bridge.md`) |
 
 ## Hard rules
 

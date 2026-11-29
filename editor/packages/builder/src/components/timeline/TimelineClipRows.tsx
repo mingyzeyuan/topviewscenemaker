@@ -1,8 +1,11 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { CameraMotionClip, MotionClip, PathMotionClip } from '../../contract/types'
 import { useT } from '../../locale'
 import { assetNameLabel } from '../../locale/assetLabels'
 import { isClipSelected, type Selection } from '../../stores/types'
 import { displayCameraMotionName } from '../displayNames'
+import { isDirectorHoldClip, isDirectorMoveClip } from '../../evaluate/director/camera/bake'
+import { DirectorSceneClip } from '../director/DirectorSceneClip'
 import { ClipBlock } from './ClipBlock'
 
 import { box } from './utils/trackRow'
@@ -23,7 +26,9 @@ export function CameraClips({
   onSelect: (next: Selection) => void
 }) {
   const t = useT()
-  return clips.map((c) => (
+  return clips.map((c) => !ghost && (isDirectorMoveClip(c) || isDirectorHoldClip(c)) ? (
+    <DirectorSceneClip key={c.id} clip={c} {...box(frameStart, pxPerFrame, c.frameStart, c.frameEnd)} />
+  ) : (
     <ClipBlock
       key={c.id}
       kind="camera"

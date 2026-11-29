@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Offline asset layer: built-in and project asset manifests.
 
 A manifest (``manifest.json``, format ``scene3d-asset-manifest`` v1) lists assets. File-backed
@@ -115,12 +116,19 @@ def load_assets(root: Path, origin: str) -> list[dict[str, Any]]:
 
 
 def asset_catalog(paths: ProjectPaths | None = None) -> list[dict[str, Any]]:
-    """Built-in assets, overridden by the project's own assets (same id or key)."""
+    """Built-in assets, overridden by the project's own assets (same id or key), then the user model library."""
     catalog = {entry["id"]: entry for entry in load_assets(builtin_asset_root(), "builtin")}
     if paths is not None:
         for entry in load_assets(paths.assets, "project"):
             catalog.pop(entry["id"], None)
             catalog[entry["id"]] = entry
+    from topview_3d_cli.local_library import library_root_or_none  # fork: library layer (library:<id>, D-02)
+    library = library_root_or_none()
+    try:
+        for entry in load_assets(library, "library") if library is not None else []:
+            catalog.setdefault(entry["id"], entry)
+    except LocalProjectError:
+        pass  # a broken library never breaks a project that does not use it
     return list(catalog.values())
 
 

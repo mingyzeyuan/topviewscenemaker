@@ -1,0 +1,140 @@
+{
+  "director-scene.json": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "issues": [
+      {
+        "code": "PATH_LEG_SPEED_RATIO",
+        "severity": "warning",
+        "clipId": "wpath_liu",
+        "waypointId": "w1",
+        "ratio": 1.2565093281381339,
+        "message": "path wpath_liu changes speed x1.26 at pass-through waypoint w1",
+        "hint": "even out the legs: move the `at` of w1 or give it a `wait` (`director path`)"
+      }
+    ],
+    "coverage": {
+      "checks": [
+        "structure",
+        "leg-speed",
+        "path-through-obstacle",
+        "character-collision",
+        "speaker-visible",
+        "axis-180",
+        "camera-move",
+        "camera-placement"
+      ],
+      "unmeasured": [],
+      "sampledFrames": 240,
+      "frameStart": 0,
+      "frameEnd": 239
+    }
+  },
+  "director-lint-scene.json": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "issues": [
+      {
+        "code": "PATH_THROUGH_OBSTACLE",
+        "severity": "warning",
+        "clipId": "wpath_liu",
+        "nodeId": "char_liu",
+        "otherNodeId": "table",
+        "frameStart": 19,
+        "frameEnd": 35,
+        "message": "char_liu walks through table on path wpath_liu at [0:00.8-0:01.5] (frames 19-35)",
+        "hint": "route around it: add a waypoint beside table (e.g. a left/right/front target of it) with `director path`, or move table with `node batch`",
+        "seconds": {
+          "start": 0.7916666666666666,
+          "end": 1.5
+        }
+      },
+      {
+        "code": "PATH_LEG_SPEED_FAST",
+        "severity": "warning",
+        "clipId": "wpath_xiao",
+        "nodeId": "char_xiao",
+        "waypointId": "w1",
+        "frameStart": 24,
+        "frameEnd": 72,
+        "value": 3,
+        "message": "char_xiao moves at 3 m/s towards w1 on path wpath_xiao at [0:01-0:03] (frames 24-72): a quick run (over 2.5 m/s)",
+        "hint": "if a walk is meant, slow the leg: give w1 a later `at` (or drop `at` to walk at 1.4 m/s) or add a waypoint, then rerun `director path`",
+        "seconds": {
+          "start": 1,
+          "end": 3.0416666666666665
+        }
+      },
+      {
+        "code": "CHARACTER_COLLISION",
+        "severity": "warning",
+        "clipId": "wpath_liu",
+        "nodeId": "char_liu",
+        "otherNodeId": "char_xiao",
+        "frameStart": 46,
+        "frameEnd": 50,
+        "value": 0,
+        "message": "char_liu and char_xiao come closer than 0.5 m and bump at [0:01.9-0:02.1] (frames 46-50)",
+        "hint": "shift a waypoint or its `at` (`director path`) so they pass at least 0.5 m apart; ignore it for intended contact",
+        "seconds": {
+          "start": 1.9166666666666667,
+          "end": 2.125
+        }
+      },
+      {
+        "code": "SPEAKER_OCCLUDED",
+        "severity": "warning",
+        "clipId": "script_zhang_line",
+        "sequenceId": "director_cuts",
+        "nodeId": "char_zhang",
+        "detail": "cut_2",
+        "frameStart": 120,
+        "frameEnd": 167,
+        "value": 0,
+        "message": "char_zhang speaks line script_zhang_line but is hidden behind something in cut cut_2 most of the time at [0:05-0:07] (frames 120-167)",
+        "hint": "reaction shots are legitimate; otherwise move the blocker (`node batch`, `director path`) or switch camera (`director cut --id cut_2 --camera CAM`); a voice-over line can be marked with `director line --offscreen`",
+        "seconds": {
+          "start": 5,
+          "end": 7
+        }
+      },
+      {
+        "code": "AXIS_CROSSED",
+        "severity": "warning",
+        "clipId": "cut_3",
+        "otherClipId": "cut_2",
+        "sequenceId": "director_cuts",
+        "nodeId": "char_liu",
+        "otherNodeId": "char_zhang",
+        "frameStart": 168,
+        "frameEnd": 168,
+        "message": "cut cut_3 jumps across the 180 degree line between char_liu and char_zhang (from cut cut_2) at 0:07 (frame 168)",
+        "hint": "keep the camera of cut_3 on the same side of the line as the previous cut (`director cut --id cut_3 --camera CAM`), or put a neutral shot (on the line or overhead) between them",
+        "seconds": {
+          "start": 7,
+          "end": 7.041666666666667
+        }
+      }
+    ],
+    "coverage": {
+      "checks": [
+        "structure",
+        "leg-speed",
+        "path-through-obstacle",
+        "character-collision",
+        "speaker-visible",
+        "axis-180",
+        "camera-move",
+        "camera-placement"
+      ],
+      "unmeasured": [
+        "prop_jar"
+      ],
+      "sampledFrames": 240,
+      "frameStart": 0,
+      "frameEnd": 239
+    }
+  }
+}

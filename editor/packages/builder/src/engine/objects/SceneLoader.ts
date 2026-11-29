@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { DirectorDocument } from '../../contract/types'
 import { parseDirectorDocument } from '../../contract/validate'
 import { propMediaRef, resolvedMediaUrl } from '../io/mediaRefs'
@@ -9,6 +10,7 @@ import { buildPathInstance, type PathViewHost } from './PathObject'
 import { buildPrimitiveInstance } from './PrimitiveObject'
 import { attachProp } from './PropObject'
 import { addEnvironment } from './environment'
+import { parentUnderGroups } from './groupParenting'
 import type { StageGraph } from './graph'
 
 export async function loadDocument(
@@ -72,6 +74,7 @@ export async function loadDocument(
   if (stale()) return
 
   for (const n of doc.content.nodes.filter((g) => g.type === 'group')) buildGroupInstance(graph, n)
+  parentUnderGroups(graph, doc.content.nodes) // Topview Director D-10: props and groups follow their group
   for (const n of doc.content.nodes.filter((p) => p.type === 'primitive')) buildPrimitiveInstance(graph, n)
   for (const n of doc.content.nodes.filter((g) => g.type === 'group')) attachGroupLabel(graph, n)
   for (const n of doc.content.nodes.filter((p) => p.type === 'path')) {

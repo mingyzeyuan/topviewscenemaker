@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { LocaleDict } from './types'
 import { ar } from './strings/ar'
 import { de } from './strings/de'
@@ -14,25 +15,43 @@ import { tr } from './strings/tr'
 import { vi } from './strings/vi'
 import { zhCN } from './strings/zh-CN'
 import { zhTW } from './strings/zh-TW'
+import { directorAr } from './director/ar'
+import { directorDe } from './director/de'
+import { directorEn } from './director/en'
+import { directorEs } from './director/es'
+import { directorFr } from './director/fr'
+import { directorId } from './director/id'
+import { directorJa } from './director/ja'
+import { directorKo } from './director/ko'
+import { directorMs } from './director/ms'
+import { directorPt } from './director/pt'
+import { directorRu } from './director/ru'
+import { directorTr } from './director/tr'
+import { directorVi } from './director/vi'
+import { directorZhCN } from './director/zh-CN'
+import { directorZhTW } from './director/zh-TW'
 
 export const DEFAULT_LOCALE = 'en'
 
+// Topview Director: the fork-only `director` key lives in locale/director/<lang>.ts and is merged here.
+const EN: LocaleDict = { ...en, ...directorEn }
+
 const DICTS: Record<string, LocaleDict> = {
-  ar,
-  de,
-  en,
-  es,
-  fr,
-  id,
-  ja,
-  ko,
-  ms,
-  pt,
-  ru,
-  tr,
-  vi,
-  'zh-CN': zhCN,
-  'zh-TW': zhTW,
+  ar: { ...ar, ...directorAr },
+  de: { ...de, ...directorDe },
+  en: EN,
+  es: { ...es, ...directorEs },
+  fr: { ...fr, ...directorFr },
+  id: { ...id, ...directorId },
+  ja: { ...ja, ...directorJa },
+  ko: { ...ko, ...directorKo },
+  ms: { ...ms, ...directorMs },
+  pt: { ...pt, ...directorPt },
+  ru: { ...ru, ...directorRu },
+  tr: { ...tr, ...directorTr },
+  vi: { ...vi, ...directorVi },
+  'zh-CN': { ...zhCN, ...directorZhCN },
+  'zh-TW': { ...zhTW, ...directorZhTW },
 }
 
 const ALIASES: Record<string, string> = {
@@ -71,11 +90,11 @@ export function resolveLocale(locale?: string): string {
 }
 
 export function getLocaleDict(locale?: string): LocaleDict {
-  return DICTS[resolveLocale(locale)] ?? en
+  return DICTS[resolveLocale(locale)] ?? EN
 }
 
 export function getFallbackDict(): LocaleDict {
-  return en
+  return EN
 }
 
 export function registerLocale(locale: string, dict: LocaleDict): void {

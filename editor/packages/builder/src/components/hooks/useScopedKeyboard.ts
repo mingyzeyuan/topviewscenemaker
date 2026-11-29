@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useEffect, type RefObject } from 'react'
 import {
   claimAppKeyboard,
@@ -6,6 +7,7 @@ import {
   useDirector,
 } from '../../bridge/DirectorContext'
 import { nodeIdsOf } from '../../stores/nodeSelection'
+import { isBodyKey } from '../director/hooks/useDirectorKeyboard'
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -176,11 +178,17 @@ export function useScopedKeyboard(rootRef: RefObject<HTMLDivElement | null>): vo
       }
     }
 
+    // Topview Director (05-21, D-19): also keys on <body> (a clicked menu item unmounted, a field blurred on Enter)
+    const onBodyKey = (e: KeyboardEvent) => {
+      if (isBodyKey(e.target, root.ownerDocument)) onKey(e)
+    }
     root.addEventListener('pointerdown', onPointerDown)
     root.addEventListener('keydown', onKey)
+    root.ownerDocument.addEventListener('keydown', onBodyKey)
     return () => {
       root.removeEventListener('pointerdown', onPointerDown)
       root.removeEventListener('keydown', onKey)
+      root.ownerDocument.removeEventListener('keydown', onBodyKey)
       releaseAppKeyboard(root)
     }
   }, [rootRef, useStore])

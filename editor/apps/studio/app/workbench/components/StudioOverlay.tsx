@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 'use client'
 
 import dynamic from 'next/dynamic'
@@ -8,6 +9,7 @@ import { LocalHostAdapter, type LocalDocumentSource } from '../../../src/LocalHo
 import { setLiveStudio } from '../../../src/devtools/liveStudio'
 import { setStudioLocale, useStudioLocale } from '../../../src/devtools/localePreference'
 import { useStudioT } from '../../../src/locale'
+import { useProjectSync } from '../hooks/useProjectSync'
 
 function StudioChunkFallback() {
   const t = useStudioT()
@@ -103,9 +105,12 @@ export function StudioOverlay({
   const locale = useStudioLocale()
   const t = useStudioT()
   const adapter = useMemo(() => new LocalHostAdapter(source), [source])
+  const [api, setApi] = useState<DirectorApi | null>(null)
   const onReady = useCallback((api: DirectorApi) => {
     installDebugHooks(api)
+    setApi(api)
   }, [])
+  const sync = useProjectSync(api, adapter, documentId, source === 'project', t('智能体修改'))
 
   useEffect(() => {
     setMounted(true)
@@ -126,6 +131,19 @@ export function StudioOverlay({
           onClose={onClose}
           readOnly={adapter.readOnly}
         />
+        {sync.banner ? (
+          <div className="wb-sync-banner" role="status" aria-live="polite">
+            <span>{t('智能体修改了这个项目，你还有未保存的编辑。')}</span>
+            <button type="button" onClick={() => { void sync.reloadNow() }}>{t('保存并载入智能体修改')}</button>
+          </div>
+        ) : null}
+        {sync.overwritten.length > 0 ? (
+          <div className="wb-sync-notice" role="alert">
+            <p>{t('你的编辑覆盖了 {{count}} 处智能体修改。可用 topview-3d-cli project history 查看，用 project restore 恢复。', { count: sync.overwritten.length })}</p>
+            <ul>{sync.overwritten.map((item) => <li key={item.historyId}><code>{item.historyId}</code> {item.label}</li>)}</ul>
+            <button type="button" onClick={sync.dismissOverwritten}>{t('关闭')}</button>
+          </div>
+        ) : null}
       </div>
     </div>,
     document.body,

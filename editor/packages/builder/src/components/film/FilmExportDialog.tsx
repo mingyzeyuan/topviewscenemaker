@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { TopviewCanvasSendButton } from '../dialogs/TopviewCanvasSendButton'
 import { TopviewCanvasSentDialog } from '../dialogs/TopviewCanvasSentDialog'
 import { useTopviewCanvasAuth } from '../dialogs/hooks/useTopviewCanvasAuth'
@@ -15,7 +16,9 @@ export function FilmExportDialog({
   onClose: () => void
 }) {
   const s = useFilmExportDialog(sequenceId, onClose)
-  const canvasAuth = useTopviewCanvasAuth(s.adapter, s.supportsTopviewCanvas)
+  // Topview Director D-14: online items hidden in Film export too (kept, not deleted, for cheap upstream merges)
+  const online = false && s.supportsTopviewCanvas
+  const canvasAuth = useTopviewCanvasAuth(s.adapter, online)
   const canvasSend = useTopviewCanvasSend((canvas) => s.sendToCanvas(canvas.id))
   if (!s.sequence) return null
   if (canvasSend.sent) return <TopviewCanvasSentDialog canvasUrl={canvasSend.sent.canvasUrl} onClose={onClose} />
@@ -47,7 +50,7 @@ export function FilmExportDialog({
           >
             {s.t('export.download')}
           </button>
-          {s.supportsTopviewCanvas ? (
+          {online ? (
             <TopviewCanvasSendButton
               adapter={s.adapter}
               auth={canvasAuth.auth}
@@ -58,11 +61,11 @@ export function FilmExportDialog({
               onSend={(canvas) => void canvasSend.start(canvas)}
               onUnauthorized={canvasAuth.markUnauthorized}
             />
-          ) : (
+          ) : online ? (
             <button type="button" className="t3d-dialog-solid" disabled={!s.canExport} onClick={() => void s.start()}>
               {s.t('export.sendToCanvas')}
             </button>
-          )}
+          ) : null}
         </>
       }
     >

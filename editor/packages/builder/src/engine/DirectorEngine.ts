@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { EditorViewDirection } from './interact/camera/axisView'
 import type { DirectorDocument, DraftNode } from '../contract/types'
 import type { FCurveSet } from '../evaluate/curves/FCurveSet'
@@ -164,7 +165,7 @@ export interface DirectorEngine {
   ): { x: number; y: number; visible: boolean } | null
   applyNodeVisibility(): void
   pickAt(x: number, y: number): string | null
-  pickNodeHit(x: number, y: number): { id: string; dist: number } | null
+  pickNodeHit(x: number, y: number, opts?: { includeLocked?: boolean }): { id: string; dist: number } | null
   pickCameraHit(x: number, y: number): { id: string; dist: number } | null
   pickPathHit(x: number, y: number): { id: string; dist: number } | null
   pickPathPointHit?(

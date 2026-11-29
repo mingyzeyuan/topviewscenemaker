@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Typed, ordered node changes (``node batch``) and their compilation to one operation batch.
 
 Staging runs on a copy of the stored snapshot, so a rejected change writes nothing.
@@ -10,9 +11,11 @@ from typing import Any
 from jsonschema import Draft7Validator
 
 from topview_3d_cli.director_document import apply_scene_set, fcurve_node_id, new_scene_operation_id
+from topview_3d_cli.director_document import CLIP_ARRAYS as _CLIP_KIND_ARRAYS
 from topview_3d_cli.director_static import delete_node_operations
 
-CLIP_ARRAYS = ("cameraMotionClips", "motionClips", "pathMotionClips")
+CLIP_ARRAYS = tuple(_CLIP_KIND_ARRAYS.values())
+_ARRAY_KIND = {array: kind for kind, array in _CLIP_KIND_ARRAYS.items()}
 BATCH_OPERATION_LIMIT = 64
 
 
@@ -154,6 +157,10 @@ def stage_delete(snapshot: dict[str, Any], node_id: str) -> set[str]:
             content["nodes"] = [node for node in content["nodes"] if node["id"] != entity_id]
         elif kind == "director.node.upsert":
             content["nodes"] = [payload["node"] if node["id"] == entity_id else node for node in content["nodes"]]
+        elif kind == "director.clip.upsert":
+            animation = content["timeline"]["animation"]
+            key = _CLIP_KIND_ARRAYS[payload["clipKind"]]
+            animation[key] = [payload["clip"] if clip["id"] == entity_id else clip for clip in animation.get(key, [])]
         elif kind == "director.clip.delete":
             for key in CLIP_ARRAYS:
                 animation = content["timeline"]["animation"]
@@ -193,6 +200,11 @@ def compile_operations(before: dict[str, Any], after: dict[str, Any], deleted_cu
             add("director.node.upsert", node_id, {"node": node})
     for node_id in old.keys() - new.keys():
         add("director.node.delete", node_id, {})
+    for key in CLIP_ARRAYS:
+        old_clips = {clip["id"]: clip for clip in before["document"]["content"]["timeline"]["animation"].get(key, [])}
+        for clip in after["document"]["content"]["timeline"]["animation"].get(key, []):
+            if clip["id"] in old_clips and old_clips[clip["id"]] != clip:
+                add("director.clip.upsert", clip["id"], {"clipKind": _ARRAY_KIND[key], "clip": clip})
     for key in CLIP_ARRAYS:
         old_clips = before["document"]["content"]["timeline"]["animation"].get(key, [])
         kept = {clip["id"] for clip in after["document"]["content"]["timeline"]["animation"].get(key, [])}

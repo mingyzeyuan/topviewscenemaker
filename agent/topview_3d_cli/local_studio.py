@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Open a local project in Studio.
 
 Studio is the Next.js app at ``editor/apps/studio``. A repository checkout runs it with
@@ -10,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import socket
 import sys
 import subprocess
@@ -27,9 +29,22 @@ STUDIO_PORT = 3002
 STUDIO_HOST = "127.0.0.1"
 
 
-def studio_project_id(root: Path) -> str:
+_WSL_MOUNT = re.compile(r"^/mnt/([A-Za-z])(?:/(.*))?$")
+
+
+def project_key(root: str | os.PathLike[str]) -> str:
+    """The string the project id hashes: /mnt/<d>/... is spelled <D>:\\... so WSL and Windows agree."""
+    text = os.fspath(root)
+    match = _WSL_MOUNT.match(text.replace("\\", "/"))  # on Windows Path("/mnt/c/x") is \mnt\c\x
+    if not match:
+        return text
+    rest = (match.group(2) or "").rstrip("/").replace("/", "\\")
+    return f"{match.group(1).upper()}:\\{rest}"
+
+
+def studio_project_id(root: str | os.PathLike[str]) -> str:
     """Stable id from the absolute path, so two folders with the same name stay distinct."""
-    digest = hashlib.sha256(str(root).encode("utf-8")).hexdigest()[:16]
+    digest = hashlib.sha256(project_key(root).encode("utf-8")).hexdigest()[:16]
     return f"cli-{digest}"
 
 

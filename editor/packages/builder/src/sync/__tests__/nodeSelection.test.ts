@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import {
@@ -56,7 +57,8 @@ test('isLookAtPickTarget：角色/道具/图元可绑，相机和自己不行', 
   assert.equal(isLookAtPickTarget({ id: 'cam', type: 'character', visible: true }, 'cam'), false)
   assert.equal(isLookAtPickTarget({ id: 'cam2', type: 'camera', visible: true }, 'cam'), false)
   assert.equal(isLookAtPickTarget({ id: 'c1', type: 'character', visible: false }, 'cam'), false)
-  assert.equal(isLookAtPickTarget({ id: 'c2', type: 'character', visible: true, locked: true }, 'cam'), false)
+  // Topview Director (Phase 10 gate): a locked node can still be aimed at.
+  assert.equal(isLookAtPickTarget({ id: 'c2', type: 'character', visible: true, locked: true }, 'cam'), true)
 })
 
 test('poseEditEligibleId：仅单选未锁定角色', () => {

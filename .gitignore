@@ -1,10 +1,16 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 # Local secrets and runtime state
 .env
 .env.*
 !.env.example
-.topview3d/
-!agent/topview_3d_cli/tests/fixtures/local-project/.topview3d/
-agent/topview_3d_cli/tests/fixtures/local-project/.topview3d/renders/
+# Topview project working files (state JSON stays tracked)
+**/.topview-3d/renders/
+**/.topview-3d/assets/
+**/.topview-3d/generations/
+**/.topview-3d/.lock
+**/.topview-3d/history.json
+**/.topview-3d/.*.tmp
+**/.topview-3d/exports/
 downloads/
 .local-topview3d/
 
@@ -33,3 +39,5 @@ agent/topview_3d_cli/_runtime/
 
 # Studio standalone build (scripts/stage-standalone.mjs)
 editor/apps/studio/next-build/
+# Studio smoke build (editor/apps/studio/scripts/smoke-build.mjs)
+editor/apps/studio/.next-smoke/

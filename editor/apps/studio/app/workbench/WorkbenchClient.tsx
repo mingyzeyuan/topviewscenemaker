@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 'use client'
 
 import { useCallback, useState } from 'react'
@@ -10,14 +11,22 @@ import { DEFAULT_FPS, DEFAULT_FRAMES, DRAFT_QUERY_KEY, PROJECT_QUERY_KEY } from 
 import { useStudioT } from '../../src/locale'
 import { useWorkbenchDrafts } from './hooks/useWorkbenchDrafts'
 import { LanguageMenu } from './components/LanguageMenu'
+import { SettingsDialog } from './components/SettingsDialog'
+import { NewFromTemplateButton } from './components/NewFromTemplateDialog'
+import { NewProjectButton } from './components/NewProjectDialog'
+import { TemplatesSection } from './components/TemplatesSection'
 import { buildWorkbenchHref, isValidDraftId, readDraftQuery } from './utils'
 import './styles.css'
+
+// Topview Director 09-06: New draft is hidden (kept, not deleted, for cheap upstream merges); New project makes an
+// empty CLI project instead, so every new scene gets Save as template / Insert template. Existing drafts still open.
+const SHOW_DRAFT_CREATE = false
 
 export function WorkbenchClient() {
   const t = useStudioT()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data, projects, error, busy, createDraft, removeDraft } = useWorkbenchDrafts()
+  const { data, projects, error, busy, createDraft, removeDraft, reload } = useWorkbenchDrafts()
   const [createOpen, setCreateOpen] = useState(false)
   const editingId = readDraftQuery(searchParams.get(DRAFT_QUERY_KEY))
   const projectId = editingId ? null : readDraftQuery(searchParams.get(PROJECT_QUERY_KEY))
@@ -58,6 +67,14 @@ export function WorkbenchClient() {
     [syncQuery],
   )
 
+  const openCreatedProject = useCallback(
+    async (id: string) => {
+      await reload()
+      openProject(id)
+    },
+    [reload, openProject],
+  )
+
   const closeStudio = useCallback(() => {
     syncQuery(null)
   }, [syncQuery])
@@ -88,8 +105,13 @@ export function WorkbenchClient() {
             <p className="wb-kicker">Topview · Scene3D Studio</p>
             <div className="wb-hero-actions">
               <LanguageMenu />
-              <button type="button" className="wb-cta" onClick={openCreate} disabled={busy}>
-                <PlusIcon />{t('新建草稿')}</button>
+              <SettingsDialog />
+              <NewFromTemplateButton onCreated={openCreatedProject} />
+              <NewProjectButton onCreated={openCreatedProject} />
+              {SHOW_DRAFT_CREATE ? (
+                <button type="button" className="wb-cta" onClick={openCreate} disabled={busy}>
+                  <PlusIcon />{t('新建草稿')}</button>
+              ) : null}
             </div>
           </div>
           <h1 className="wb-title">{t('3D 导演台')}</h1>
@@ -98,12 +120,14 @@ export function WorkbenchClient() {
 
         {error && <div className="wb-error">{error}</div>}
 
+        {SHOW_DRAFT_CREATE || !data || data.user.length > 0 ? (
         <section className="wb-section">
           <div className="wb-section-head">
             <h2>{t('我的草稿')}</h2>
             {data ? <span className="wb-count">{data.user.length}</span> : null}
           </div>
           <div className="wb-grid">
+            {SHOW_DRAFT_CREATE ? (
             <button type="button" className="wb-new-card" onClick={openCreate} disabled={busy}>
               <span className="wb-new-card-cover">
                 <span className="wb-plus">
@@ -115,6 +139,7 @@ export function WorkbenchClient() {
                 <span className="wb-card-meta">{t('空白场景 · 可配置帧率')}</span>
               </span>
             </button>
+            ) : null}
             {data
               ? data.user.map((draft) => (
                   <DraftCard
@@ -130,6 +155,7 @@ export function WorkbenchClient() {
               : Array.from({ length: 3 }, (_, i) => <div key={`user-sk-${i}`} className="wb-skeleton" />)}
           </div>
         </section>
+        ) : null}
 
         {projects.length > 0 ? (
           <section className="wb-section">
@@ -144,6 +170,8 @@ export function WorkbenchClient() {
             </div>
           </section>
         ) : null}
+
+        <TemplatesSection onCreated={openCreatedProject} />
 
         {createOpen && (
           <CreateDialog

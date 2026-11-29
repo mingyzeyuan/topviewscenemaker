@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 // centripetal Catmull-Rom（对齐 three.js CatmullRomCurve3 + Curve.getPointAt）
 // evaluate 层零 three：位置 / 切线 / 弧长全部纯函数。
 // 缓存按 points 数组引用作键；点变了一定是新数组。
@@ -203,4 +204,32 @@ export function catmullRomSpacedPoints(
     out.push(p)
   }
   return out
+}
+
+/** Arc-length parameter u of each control point (open: t_k = k/(n-1); closed: t_k = k/n). pointAt(u_k) == point k. */
+export function catmullRomKnotU(points: readonly { position: Vec3Like }[], closed: boolean): number[] {
+  const n = points.length
+  if (n === 0) return []
+  if (n === 1) return [0]
+  const cache = cacheOf(points, closed)
+  const spans = closed ? n : n - 1
+  if (cache.total <= 0) {
+    // 零长度曲线：没有弧长可映射，均分（不出 NaN）
+    const even: number[] = []
+    for (let k = 0; k < n; k++) even.push(k / spans)
+    return even
+  }
+  // 与 uToT 用同一张弧长表做线性插值，uToT(u_k) 正好反解回 t_k
+  const lengths = cache.lengths
+  const u: number[] = []
+  for (let k = 0; k < n; k++) {
+    const x = (k / spans) * ARC_DIVISIONS
+    const i = Math.min(Math.floor(x), ARC_DIVISIONS - 1)
+    const f = x - i
+    const len = lengths[i] + (lengths[i + 1] - lengths[i]) * f
+    u.push(len / cache.total)
+  }
+  u[0] = 0
+  if (!closed) u[n - 1] = 1
+  return u
 }

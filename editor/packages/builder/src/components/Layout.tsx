@@ -1,9 +1,15 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useRef, type ReactNode, type SyntheticEvent } from 'react'
 import { useDirector } from '../bridge/DirectorContext'
+import { useDirectorState } from '../bridge/useDirectorWorkspace'
 import { useT } from '../locale'
 import { clampInspectorWidth } from '../stores/EditorStore'
 import { cx } from './common/cx'
 import { Tooltip } from './common/Tooltip'
+import { DirectorBoot } from './director/DirectorBoot'
+import { DirectorInspector } from './director/DirectorInspector'
+import { DirectorLeftPanel } from './director/DirectorLeftPanel'
+import { DirectorSideTop } from './director/DirectorSideTop'
 import { FilmInspector } from './film/FilmInspector'
 import { Inspector } from './inspector'
 import { LibraryPanel } from './library'
@@ -18,6 +24,7 @@ export function Layout() {
   const t = useT()
   const { useStore } = useDirector()
   const workspaceMode = useStore((s) => s.workspaceMode)
+  const directorActive = useDirectorState((w) => w.active)
   const writeLocked = useStore((s) => s.writeLocked)
   const inspectorOpen = useStore((s) => s.inspectorOpen)
   const inspectorWidth = useStore((s) => s.inspectorContentWidth)
@@ -31,9 +38,10 @@ export function Layout() {
 
   return (
     <>
+      <DirectorBoot />
       <Topbar />
       <div className="t3d-body">
-        <LibraryPanel />
+        {directorActive ? <DirectorLeftPanel /> : <LibraryPanel />}
         <div className="t3d-main">
           <div className="t3d-workspace">
             <Viewport />
@@ -42,9 +50,10 @@ export function Layout() {
         </div>
         <aside ref={sideRef} className={cx('t3d-side', !inspectorOpen && 'is-collapsed')} data-tutorial-anchor="inspector">
           <div className="t3d-side-content">
+            {directorActive ? <DirectorSideTop /> : null}
             <CameraPreview />
             <InspectorWriteBoundary locked={writeLocked}>
-              {workspaceMode === 'film' ? <FilmInspector /> : <Inspector />}
+              {directorActive ? <DirectorInspector /> : workspaceMode === 'film' ? <FilmInspector /> : <Inspector />}
             </InspectorWriteBoundary>
           </div>
           {inspectorOpen ? (

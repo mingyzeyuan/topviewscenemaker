@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useCallback, useEffect, useState } from 'react'
 import { translateStudio } from '../../../src/locale'
 import { CAMERA_PRESETS, createInitialDraft, type DirectorDocument } from '@topview/3d-builder'
@@ -78,5 +79,5 @@ export function useWorkbenchDrafts() {
     }
   }
 
-  return { data, projects, error, busy, createDraft, removeDraft }
+  return { data, projects, error, busy, createDraft, removeDraft, reload }
 }

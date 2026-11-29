@@ -1,4 +1,6 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import type { DraftNode } from '../contract/types'
+import { isPickLocked, type LockNode } from '../evaluate/director/studio/lock'
 import { isDerivedTransformPath } from '../evaluate/path/deriveWalk'
 import type { Selection } from './types'
 
@@ -14,12 +16,14 @@ export function buildNodeSelection(ids: readonly string[]): Selection | null {
   return { kind: 'node', nodeId: unique[unique.length - 1], nodeIds: unique }
 }
 
-/** Viewport picking never adds locked nodes to the editable selection. */
+/** Viewport picking never adds nodes that are locked or under a locked group to the editable selection. */
 export function unlockedNodeIds(
-  nodes: readonly Pick<DraftNode, 'id' | 'locked'>[],
+  nodes: readonly LockNode[],
   ids: readonly string[],
 ): string[] {
-  return [...new Set(ids)].filter((id) => nodes.some((node) => node.id === id && !node.locked))
+  // Topview Director (Phase 5.1 D-02): a group lock covers its children (parentId chain).
+  const lookup = (k: string) => nodes.find((node) => node.id === k)
+  return [...new Set(ids)].filter((id) => nodes.some((node) => node.id === id) && !isPickLocked(lookup, id))
 }
 
 export function toggleNodeIds(
@@ -38,7 +42,8 @@ export function isLookAtPickTarget(
   node: (Pick<DraftNode, 'id' | 'type' | 'visible'> & { locked?: boolean }) | undefined,
   cameraId: string,
 ): boolean {
-  if (!node || node.id === cameraId || node.visible === false || node.locked) return false
+  // Topview Director (Phase 10 gate): a locked node is still a look-at target (aiming does not move it).
+  if (!node || node.id === cameraId || node.visible === false) return false
   return node.type === 'character' || node.type === 'prop' || node.type === 'primitive'
 }
 
@@ -53,12 +58,13 @@ export function isPathApplyTarget(node: Pick<DraftNode, 'type'> | undefined): bo
   )
 }
 
-/** 视口点选承托：可见、未锁定的角色 / 道具 / 基础形状，且不是被放置的对象自身。 */
+/** 视口点选承托：可见的角色 / 道具 / 基础形状，且不是被放置的对象自身。 */
 export function isPlaceOnSupportPickTarget(
   node: (Pick<DraftNode, 'id' | 'type' | 'visible'> & { locked?: boolean }) | undefined,
   moverId: string,
 ): boolean {
-  if (!node || node.id === moverId || node.visible === false || node.locked) return false
+  // Topview Director (Phase 10 gate): a locked support is fine (only the mover moves; a locked mover is refused).
+  if (!node || node.id === moverId || node.visible === false) return false
   return node.type === 'character' || node.type === 'prop' || node.type === 'primitive'
 }
 

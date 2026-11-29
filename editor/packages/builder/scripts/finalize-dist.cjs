@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 const fs = require('fs')
 const path = require('path')
 
@@ -38,6 +39,7 @@ const styleFiles = [
   'tutorial.css',
   'dropdown.css',
   'tooltip.css',
+  'director.css',
 ]
 const css = styleFiles.map((name) => fs.readFileSync(path.join(styleDir, name), 'utf8')).join('\n')
 fs.writeFileSync(path.join(distDir, 'styles.css'), css)

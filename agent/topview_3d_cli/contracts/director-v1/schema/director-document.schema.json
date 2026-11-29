@@ -345,6 +345,30 @@
                       "parameters": {
                         "type": "object",
                         "additionalProperties": {}
+                      },
+                      "appearance": {
+                        "type": "object",
+                        "properties": {
+                          "color": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "color"
+                        ],
+                        "additionalProperties": true
+                      },
+                      "label": {
+                        "type": "object",
+                        "properties": {
+                          "showLabel": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "showLabel"
+                        ],
+                        "additionalProperties": true
                       }
                     },
                     "required": [
@@ -487,6 +511,30 @@
                     "properties": {
                       "category": {
                         "type": "string"
+                      },
+                      "appearance": {
+                        "type": "object",
+                        "properties": {
+                          "color": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "color"
+                        ],
+                        "additionalProperties": true
+                      },
+                      "label": {
+                        "type": "object",
+                        "properties": {
+                          "showLabel": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "showLabel"
+                        ],
+                        "additionalProperties": true
                       }
                     },
                     "required": [
@@ -1050,6 +1098,222 @@
                         ],
                         "additionalProperties": true
                       }
+                    },
+                    "scriptClips": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              },
+                              "nodeId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "nodeId"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "action",
+                              "dialogue"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "frameStart": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "frameEnd": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "tone": {
+                            "type": "string"
+                          },
+                          "addressee": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "target",
+                          "kind",
+                          "text",
+                          "frameStart",
+                          "frameEnd"
+                        ],
+                        "additionalProperties": true
+                      }
+                    },
+                    "waypointPathClips": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "target": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              },
+                              "nodeId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "nodeId"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "frameStart": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "frameEnd": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "startFacing": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "node"
+                                  },
+                                  "nodeId": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "nodeId"
+                                ],
+                                "additionalProperties": true
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "angle"
+                                  },
+                                  "yaw": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "yaw"
+                                ],
+                                "additionalProperties": true
+                              }
+                            ]
+                          },
+                          "waypoints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "x": {
+                                  "type": "number"
+                                },
+                                "z": {
+                                  "type": "number"
+                                },
+                                "frame": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "wait": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "facing": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "node"
+                                        },
+                                        "nodeId": {
+                                          "type": "string",
+                                          "minLength": 1
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "nodeId"
+                                      ],
+                                      "additionalProperties": true
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "angle"
+                                        },
+                                        "yaw": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "yaw"
+                                      ],
+                                      "additionalProperties": true
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "x",
+                                "z",
+                                "frame"
+                              ],
+                              "additionalProperties": true
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "target",
+                          "frameStart",
+                          "frameEnd",
+                          "waypoints"
+                        ],
+                        "additionalProperties": true
+                      }
                     }
                   },
                   "required": [
@@ -1068,6 +1332,75 @@
                 "frameEnd",
                 "usePreviewRange",
                 "animation"
+              ],
+              "additionalProperties": true
+            },
+            "editorial": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "activeSequenceId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sequences": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "clips": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "cameraNodeId": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "sourceFrameStart": {
+                              "type": "integer"
+                            },
+                            "sourceFrameEnd": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "cameraNodeId",
+                            "sourceFrameStart",
+                            "sourceFrameEnd"
+                          ],
+                          "additionalProperties": true
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "clips"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "version",
+                "activeSequenceId",
+                "sequences"
               ],
               "additionalProperties": true
             }

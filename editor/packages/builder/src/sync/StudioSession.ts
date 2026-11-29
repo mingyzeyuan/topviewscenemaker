@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { computed, makeObservable, observable, runInAction } from 'mobx'
 import { previewClipMove } from '../document/clipMove'
 import { rippleResizeClip } from '../document/clipRipple'
@@ -71,6 +72,7 @@ import {
 } from './transformEdit'
 import { remapFrame } from '../evaluate/timecode'
 import { findEditClip, pruneMissingCameraClips } from '../evaluate/editSequenceOps'
+import { pruneDirectorReferences } from '../evaluate/director/references'
 import {
   pathArcLength,
   pathClipDurationFrames,
@@ -1683,6 +1685,34 @@ export class StudioSession implements StudioView {
     }
   }
 
+  /** Topview Director: agent change from disk as one undo step (D-15). False when there are unsaved edits. */
+  async applyHostDocument(next: DirectorDocument, rawFcurves: unknown, label: string): Promise<boolean> {
+    if (this.writeLocked || this.dirty || this.saveInFlight || this.hydrating) return false
+    if (this.history.interactionActive || this.editor.pendingKeyframes.length > 0) return false
+    await ensurePoseBones(this.adapter, collectUsedPoseIds(next), this.engine.poseBank)
+    if (this.dirty || this.hydrating || this.history.interactionActive) return false
+    const before = snapshotDocState(this.docModel)
+    if (!before) return false
+    const hydrated = hydrateSkyColor(next)
+    const editorial = pruneMissingCameraClips(hydrated)
+    const doc = editorial ? { ...hydrated, content: { ...hydrated.content, editorial } } : hydrated
+    let fcurves = before.fcurves
+    if (rawFcurves) {
+      try {
+        fcurves = FCurveSet.parse(rawFcurves).encode()
+      } catch {
+        fcurves = before.fcurves
+      }
+    }
+    // userKeys are Studio-only (the CLI store drops them): keep the current overlay.
+    this.history.execute(new DocSnapshotCommand(label, this.docModel, before,
+      { doc: cloneJson(doc), userKeys: cloneJson(before.userKeys), fcurves }))
+    this.engine.syncPathNodes()
+    this.film.handleDocumentChange()
+    this.markSavedRevision(this.docModel.revision)
+    return true
+  }
+
   async loadDraft(draftId: string): Promise<void> {
     const seq = ++this.loadSeq
     this.hydrating = true
@@ -2423,6 +2453,7 @@ export class StudioSession implements StudioView {
     anim.pathMotionClips = anim.pathMotionClips.filter(
       (c) => !ids.has(c.target.nodeId) && !ids.has(c.pathNodeId),
     )
+    pruneDirectorReferences(live, ids)
     live.content.nodes = live.content.nodes.filter((n) => !ids.has(n.id))
     for (const n of live.content.nodes) {
       if (n.children) n.children = n.children.filter((cid) => !ids.has(cid))
@@ -3163,8 +3194,17 @@ function collectDeletableNodeIds(
     if (!node || node.locked) continue
     ids.add(id)
     if (node.type === 'group') {
-      for (const child of nodes) {
-        if (child.parentId === id || (node.children ?? []).includes(child.id)) ids.add(child.id)
+      // Topview Director 09-01: take every descendant (D-11 template wrapper groups hold inner groups).
+      const seen = new Set([id])
+      const pending = [node]
+      for (let group = pending.pop(); group; group = pending.pop()) {
+        for (const child of nodes) {
+          if (seen.has(child.id)) continue
+          if (child.parentId !== group.id && !(group.children ?? []).includes(child.id)) continue
+          seen.add(child.id)
+          ids.add(child.id)
+          if (child.type === 'group') pending.push(child)
+        }
       }
     }
     if (node.type === 'character' || node.type === 'camera') {

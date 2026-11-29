@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "scene": "director-export-scene.json",
+  "notes": "SHOT-03 reorder read as boundary moves + re-assign + swap (recommendation; the operator confirms at the 05-20 check). Start cuts: c1 cam_follow 0-143, c2 cam_master 144-275, c3 cam_ots 276-299, c4 cam_cu_zhang 300-359 (timeline 0-359). New cut ids are allocated by the edit core; compare camera/start/end only.",
+  "cases": [
+    {
+      "name": "assign-middle-range",
+      "gesture": { "kind": "rangeAssign", "args": { "camera": "cam_ots", "a": 80, "b": 50 } },
+      "edits": [{ "op": "cut", "camera": "cam_ots", "start": "50f", "end": "80f" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 49 },
+        { "camera": "cam_ots", "start": 50, "end": 80 },
+        { "camera": "cam_follow", "start": 81, "end": 143 },
+        { "camera": "cam_master", "start": 144, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "assign-across-boundary",
+      "gesture": { "kind": "rangeAssign", "args": { "camera": "cam-main", "a": 120, "b": 160 } },
+      "edits": [{ "op": "cut", "camera": "cam-main", "start": "120f", "end": "160f" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 119 },
+        { "camera": "cam-main", "start": 120, "end": 160 },
+        { "camera": "cam_master", "start": 161, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "boundary-right",
+      "gesture": { "kind": "boundaryMove", "args": { "leftIndex": 0, "frame": 170 } },
+      "edits": [{ "op": "cut", "id": "phase31_camera__c_c1", "end": "170f" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 170 },
+        { "camera": "cam_master", "start": 171, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "boundary-left",
+      "gesture": { "kind": "boundaryMove", "args": { "leftIndex": 0, "frame": 100 } },
+      "edits": [{ "op": "cut", "id": "phase31_camera__c_c2", "start": "101f" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 100 },
+        { "camera": "cam_master", "start": 101, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "boundary-clamped",
+      "gesture": { "kind": "boundaryMove", "args": { "leftIndex": 1, "frame": -5 } },
+      "edits": [{ "op": "cut", "id": "phase31_camera__c_c3", "start": "145f" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 143 },
+        { "camera": "cam_master", "start": 144, "end": 144 },
+        { "camera": "cam_ots", "start": 145, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "split",
+      "gesture": { "kind": "splitAt", "args": { "frame": 200 } },
+      "edits": [
+        {
+          "op": "cut",
+          "camera": "cam_master",
+          "start": "200f",
+          "shot": { "angle": "eye-level", "intent": "铁头刘 waits at the door, then crosses to the counter", "move": "static", "size": "wide" }
+        }
+      ],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 143 },
+        { "camera": "cam_master", "start": 144, "end": 199 },
+        { "camera": "cam_master", "start": 200, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "remove-first",
+      "gesture": { "kind": "removeCut", "args": { "id": "phase31_camera__c_c1" } },
+      "edits": [{ "op": "cut-remove", "id": "phase31_camera__c_c1" }],
+      "cuts": [
+        { "camera": "cam_master", "start": 0, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "remove-middle",
+      "gesture": { "kind": "removeCut", "args": { "id": "phase31_camera__c_c3" } },
+      "edits": [{ "op": "cut-remove", "id": "phase31_camera__c_c3" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 143 },
+        { "camera": "cam_master", "start": 144, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "reassign",
+      "gesture": { "kind": "reassignCut", "args": { "id": "phase31_camera__c_c2", "camera": "cam-main" } },
+      "edits": [{ "op": "cut", "id": "phase31_camera__c_c2", "camera": "cam-main" }],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 143 },
+        { "camera": "cam-main", "start": 144, "end": 275 },
+        { "camera": "cam_ots", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    },
+    {
+      "name": "swap",
+      "gesture": { "kind": "swapWithNext", "args": { "index": 1 } },
+      "edits": [
+        { "op": "cut", "id": "phase31_camera__c_c2", "camera": "cam_ots" },
+        { "op": "cut", "id": "phase31_camera__c_c3", "camera": "cam_master" }
+      ],
+      "cuts": [
+        { "camera": "cam_follow", "start": 0, "end": 143 },
+        { "camera": "cam_ots", "start": 144, "end": 275 },
+        { "camera": "cam_master", "start": 276, "end": 299 },
+        { "camera": "cam_cu_zhang", "start": 300, "end": 359 }
+      ]
+    }
+  ]
+}

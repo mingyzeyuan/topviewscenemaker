@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { TimelineFrameField, TimelineRangeField, TransportButton } from './TimelineControls'
 import { useTimelineMarquee } from './hooks/useTimelineMarquee'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -24,6 +25,8 @@ import {
 import { FilmModeSwitch } from '../film/FilmModeSwitch'
 import { IconFit } from '../film/icons'
 import { FilmPanel } from '../film'
+import { DirectorPanel } from '../director'
+import { useDirectorState } from '../../bridge/useDirectorWorkspace'
 import { framesToSeconds, secondsToFrame } from '../../evaluate/timecode'
 import { LEFT_W, TIMELINE_FPS_MAX, TIMELINE_FPS_MIN, TRACK_INSET, frameFromContentClientX } from './constants'
 import { KeyframeDragPreviewProvider } from './hooks/useKeyframeDrag'
@@ -39,6 +42,8 @@ export function TimelinePanel() {
   const { useStore } = useDirector()
   const workspaceMode = useStore((s) => s.workspaceMode)
   const timelineVisible = useStore((s) => s.timelineVisible)
+  const directorActive = useDirectorState((w) => w.active)
+  if (directorActive) return <DirectorPanel />
   if (workspaceMode === 'film') return <FilmPanel />
   if (!timelineVisible) return null
   return <SceneTimeline />

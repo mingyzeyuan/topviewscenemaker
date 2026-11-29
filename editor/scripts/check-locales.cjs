@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -5,6 +6,7 @@ const ts = require('typescript')
 
 const root = path.resolve(__dirname, '..')
 const strings = path.join(root, 'packages/builder/src/locale/strings')
+const directorStrings = path.join(root, 'packages/builder/src/locale/director')
 const studio = path.join(root, 'apps/studio/src/locale')
 
 function readDictionary(file) {
@@ -39,6 +41,15 @@ function checkCatalog(dir, extension, reference, nested) {
 }
 
 const base = checkCatalog(strings, '.ts', 'en.ts', true)
+// Topview Director: fork-only director modules (same rules), merged into base for the call-site scan below.
+const director = checkCatalog(directorStrings, '.ts', 'en.ts', true)
+assert.deepEqual(
+  fs.readdirSync(directorStrings).map((name) => name.slice(0, -3)).sort(),
+  fs.readdirSync(strings).map((name) => name.slice(0, -3)).sort(),
+  'Director locale modules must cover the same languages as the builder pack',
+)
+assert.ok(Object.keys(director).every((key) => !(key in base)), 'Director keys must not collide with builder keys')
+Object.assign(base, director)
 // apps/studio is the debug host, not the published locale pack.
 // Only require the language switcher to list the same locales as the builder.
 const studioFiles = fs.readdirSync(studio).filter((name) => name.endsWith('.json'))

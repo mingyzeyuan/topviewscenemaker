@@ -1,3 +1,4 @@
+# Modified in Topview Director (fork of Topview 3D Builder), 2026.
 """Normalize and fail-closed-validate director-document-v1 JSON."""
 from __future__ import annotations
 
@@ -12,6 +13,14 @@ from jsonschema import Draft7Validator
 
 DIRECTOR_DOCUMENT_TYPE = "biz/scene3d-director-document"
 NODE_TYPES = ("camera", "character", "prop", "path", "group", "primitive")
+# clipKind -> timeline.animation array. Single source for every module (director_operations re-exports it).
+CLIP_ARRAYS: dict[str, str] = {
+    "cameraMotion": "cameraMotionClips",
+    "motion": "motionClips",
+    "pathMotion": "pathMotionClips",
+    "script": "scriptClips",
+    "waypointPath": "waypointPathClips",
+}
 SCENE3D_OP_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 _SCENE3D_OP_ID_UNSAFE = re.compile(r"[^A-Za-z0-9_-]")
 SCHEMA_PATH = Path(__file__).resolve().parent / "contracts/director-v1/schema/director-document.schema.json"
@@ -83,10 +92,8 @@ def empty_director_document() -> dict[str, Any]:
                 "usePreviewRange": False,
                 "animation": {
                     "fcurves": [],
-                    "cameraMotionClips": [],
                     "motionTransitions": [],
-                    "motionClips": [],
-                    "pathMotionClips": [],
+                    **{key: [] for key in CLIP_ARRAYS.values()},
                 },
             },
         },
@@ -185,9 +192,29 @@ def _fill_character(raw: Any) -> dict[str, Any]:
     return character
 
 
+_MEMBER_VALIDATORS: dict[tuple[str, str], Draft7Validator] = {}
+
+
+def _keep_members(target: dict[str, Any], raw: dict[str, Any], node_type: str, members: tuple[str, ...]) -> None:
+    """Copy the optional ``members`` of ``raw`` that validate against the agent schema (D-09); drop the rest."""
+    for member in members:
+        value = raw.get(member)
+        if not isinstance(value, dict):
+            continue
+        key = (node_type, member)
+        if key not in _MEMBER_VALIDATORS:
+            node_schema = _validator().schema["definitions"]["DirectorDocument"]["properties"]["content"]
+            node_schema = node_schema["properties"]["nodes"]["items"]["properties"][node_type]
+            _MEMBER_VALIDATORS[key] = Draft7Validator(node_schema["properties"][member])
+        if _MEMBER_VALIDATORS[key].is_valid(value):
+            target[member] = copy.deepcopy(value)
+
+
 def _fill_prop(raw: Any, category: str | None) -> dict[str, Any]:
     prop = raw if isinstance(raw, dict) else {}
-    return {"category": prop.get("category") or category or "set"}
+    filled = {"category": prop.get("category") or category or "set"}
+    _keep_members(filled, prop, "prop", ("appearance", "label"))
+    return filled
 
 
 def normalize_node(raw: Any) -> dict[str, Any]:
@@ -221,6 +248,7 @@ def normalize_node(raw: Any) -> dict[str, Any]:
             "appearance": {"color": appearance.get("color") or "#888888"},
             "kind": group.get("kind") or "group",
         }
+        _keep_members(node["group"], group, "group", ("label", "layout"))
     elif node_type == "primitive":
         primitive = node.get("primitive") if isinstance(node.get("primitive"), dict) else {}
         node["primitive"] = {
@@ -228,6 +256,7 @@ def normalize_node(raw: Any) -> dict[str, Any]:
             "parameters": primitive["parameters"]
             if isinstance(primitive.get("parameters"), dict) else {},
         }
+        _keep_members(node["primitive"], primitive, "primitive", ("appearance", "label"))
     elif node_type == "path":
         path = node.get("path") if isinstance(node.get("path"), dict) else {}
         if not isinstance(path.get("points"), list) or not path["points"]:
@@ -318,14 +347,10 @@ def _fill_timeline(raw: Any) -> dict[str, Any]:
         if isinstance(timeline.get("usePreviewRange"), bool) else False,
         "animation": {
             "fcurves": animation.get("fcurves") if isinstance(animation.get("fcurves"), list) else [],
-            "cameraMotionClips": animation.get("cameraMotionClips")
-            if isinstance(animation.get("cameraMotionClips"), list) else [],
             "motionTransitions": animation.get("motionTransitions")
             if isinstance(animation.get("motionTransitions"), list) else [],
-            "motionClips": animation.get("motionClips")
-            if isinstance(animation.get("motionClips"), list) else [],
-            "pathMotionClips": animation.get("pathMotionClips")
-            if isinstance(animation.get("pathMotionClips"), list) else [],
+            **{key: animation.get(key) if isinstance(animation.get(key), list) else []
+               for key in CLIP_ARRAYS.values()},
         },
     }
     for key, value in animation.items():
@@ -400,7 +425,7 @@ def validate_fcurves(fcurves: dict[str, Any]) -> dict[str, Any]:
 
 
 _SCENE_ROOT_KEYS = {"type", "pippitAssetId", "extra", "content", "nodes"}
-_CLIP_ARRAYS = ("cameraMotionClips", "motionClips", "pathMotionClips")
+_CLIP_ARRAYS = tuple(CLIP_ARRAYS.values())
 
 
 def _as_document(document: Any) -> dict[str, Any] | None:
@@ -644,11 +669,7 @@ def summarize_director_snapshot(snapshot: Any) -> dict[str, Any]:
     timeline = content.get("timeline") if isinstance(content.get("timeline"), dict) else {}
     animation = timeline.get("animation") if isinstance(timeline.get("animation"), dict) else {}
     clips = []
-    for clip_kind, key in (
-        ("cameraMotion", "cameraMotionClips"),
-        ("motion", "motionClips"),
-        ("pathMotion", "pathMotionClips"),
-    ):
+    for clip_kind, key in CLIP_ARRAYS.items():
         for clip in animation.get(key) or []:
             if not isinstance(clip, dict):
                 continue
@@ -704,7 +725,7 @@ def get_director_entity(snapshot: Any, entity_type: str, entity_id: str, *, incl
     if entity_type == "clip":
         animation = ((content.get("timeline") or {}).get("animation")
                      if isinstance(content.get("timeline"), dict) else {})
-        for key in ("cameraMotionClips", "motionClips", "pathMotionClips"):
+        for key in CLIP_ARRAYS.values():
             for clip in (animation or {}).get(key) or []:
                 if not isinstance(clip, dict) or clip.get("id") != entity_id:
                     continue

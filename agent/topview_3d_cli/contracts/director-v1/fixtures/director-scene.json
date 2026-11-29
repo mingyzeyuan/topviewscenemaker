@@ -1,0 +1,184 @@
+{
+  "type": "biz/scene3d-director-document",
+  "pippitAssetId": "director_fixture_01",
+  "extra": {
+    "customDraftName": "director-scene-fixture"
+  },
+  "content": {
+    "version": 1,
+    "aspectRatio": "21:9",
+    "activeShotCameraNodeId": "camera_1",
+    "environment": {
+      "background": {
+        "mode": "color",
+        "skyColor": "#87CEEB"
+      },
+      "display": {
+        "characterLabelsVisible": true,
+        "groundVisible": true,
+        "groundHeight": 0,
+        "groundOpacity": 1
+      }
+    },
+    "asset": {
+      "motionPath": []
+    },
+    "nodes": [
+      {
+        "id": "camera_1",
+        "type": "camera",
+        "name": "主相机",
+        "visible": true,
+        "locked": false,
+        "transform": {
+          "position": { "x": 0, "y": 1.6, "z": 8 },
+          "rotation": { "x": -8, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "camera": {
+          "projection": "perspective",
+          "fov": 50,
+          "fovAxis": "vertical",
+          "near": 0.1,
+          "far": 2000,
+          "isPrimary": true,
+          "lookAt": { "x": 0, "y": 1, "z": 0 }
+        }
+      },
+      {
+        "id": "char_liu",
+        "type": "character",
+        "name": "铁头刘",
+        "visible": true,
+        "locked": false,
+        "transform": {
+          "position": { "x": -3, "y": 0, "z": 0 },
+          "rotation": { "x": 0, "y": 0, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "metadata": {
+          "assetId": "a3d_char_30ec53c93eae4173946b38639691ebe0",
+          "modelUrl": "3d-builder/library/characters/a3d_char_30ec53c93eae4173946b38639691ebe0-d4ce3fb1.glb"
+        },
+        "character": {
+          "placeholder": true,
+          "gender": "female",
+          "motionId": null,
+          "appearance": { "color": "#d7b5ee" },
+          "label": { "showLabel": true, "scale": 1, "yOffset": 0.04 },
+          "animation": {
+            "mode": "pose",
+            "posePresetId": "stand",
+            "controlValues": { "headNod": -5 }
+          }
+        }
+      },
+      {
+        "id": "char_zhang",
+        "type": "character",
+        "name": "掌柜",
+        "visible": true,
+        "locked": false,
+        "transform": {
+          "position": { "x": 3, "y": 0, "z": 0 },
+          "rotation": { "x": 0, "y": -90, "z": 0 },
+          "scale": { "x": 1, "y": 1, "z": 1 }
+        },
+        "metadata": {
+          "assetId": "a3d_char_30ec53c93eae4173946b38639691ebe0",
+          "modelUrl": "3d-builder/library/characters/a3d_char_30ec53c93eae4173946b38639691ebe0-d4ce3fb1.glb"
+        },
+        "character": {
+          "placeholder": true,
+          "gender": "female",
+          "motionId": null,
+          "appearance": { "color": "#d7b5ee" },
+          "label": { "showLabel": true, "scale": 1, "yOffset": 0.04 },
+          "animation": {
+            "mode": "pose",
+            "posePresetId": "stand",
+            "controlValues": { "headNod": -5 }
+          }
+        }
+      }
+    ],
+    "physicalConstraints": [],
+    "timeline": {
+      "version": 1,
+      "fps": 24,
+      "frameStart": 0,
+      "frameEnd": 239,
+      "usePreviewRange": false,
+      "animation": {
+        "fcurves": [],
+        "cameraMotionClips": [],
+        "motionTransitions": [],
+        "motionClips": [],
+        "pathMotionClips": [],
+        "scriptClips": [
+          {
+            "id": "script_zhang_wipe",
+            "target": { "type": "character", "nodeId": "char_zhang" },
+            "kind": "action",
+            "text": "擦拭柜台",
+            "frameStart": 0,
+            "frameEnd": 239
+          },
+          {
+            "id": "script_liu_walk",
+            "target": { "type": "character", "nodeId": "char_liu" },
+            "kind": "action",
+            "text": "大步走向柜台",
+            "frameStart": 12,
+            "frameEnd": 156
+          },
+          {
+            "id": "script_liu_line",
+            "target": { "type": "character", "nodeId": "char_liu" },
+            "kind": "dialogue",
+            "text": "掌柜的，酒呢？",
+            "frameStart": 84,
+            "frameEnd": 107,
+            "tone": "愤怒",
+            "addressee": "char_zhang"
+          },
+          {
+            "id": "script_zhang_line",
+            "target": { "type": "character", "nodeId": "char_zhang" },
+            "kind": "dialogue",
+            "text": "客官稍等。",
+            "frameStart": 120,
+            "frameEnd": 167,
+            "addressee": "char_liu"
+          }
+        ],
+        "waypointPathClips": [
+          {
+            "id": "wpath_liu",
+            "target": { "type": "character", "nodeId": "char_liu" },
+            "frameStart": 12,
+            "frameEnd": 156,
+            "waypoints": [
+              { "id": "w1", "x": -1, "z": 2, "frame": 48 },
+              {
+                "id": "w2",
+                "x": 1,
+                "z": 1,
+                "frame": 84,
+                "wait": 24,
+                "facing": { "kind": "node", "nodeId": "char_zhang" }
+              },
+              {
+                "id": "w3",
+                "x": 2,
+                "z": 0,
+                "frame": 156,
+                "facing": { "kind": "node", "nodeId": "char_zhang" }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

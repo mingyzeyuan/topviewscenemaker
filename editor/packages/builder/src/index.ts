@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 export { DirectorStudio, StudioBootOverlay, DEFAULT_AUTO_SAVE_INTERVAL_MS } from './DirectorStudio'
 export type { DirectorStudioProps, StudioBootOverlayProps, DirectorApi, StudioCloseHandler } from './DirectorStudio'
 export { DEFAULT_LOCALE, LOCALE_NAMES, listLocales, localeName, orderedLocales, resolveLocale } from './locale'
@@ -17,6 +18,25 @@ export type {
   AssetFacets,
   ResolvedUrl,
 } from './host/types'
+// Topview Director: optional host capability for the Director workspace (export, files, references, show).
+export type {
+  DirectorHost,
+  DirectorExportOptions,
+  DirectorExportPreview,
+  DirectorExportStatus,
+  DirectorShow,
+  DirectorHostError,
+  DirectorInboxHost,
+  InboxItem,
+  DirectorTemplateHost,
+  DirectorTemplateSummary,
+  DirectorLibraryHost,
+  DirectorLibraryList,
+  DirectorLibraryModel,
+  DirectorLibraryImportInput,
+  DirectorLibraryImportResult,
+} from './host/directorHost'
+export { directorHostOf, directorInboxOf, directorLibraryOf, directorTemplateOf } from './host/directorHost'
 
 // 新建文档不是包的功能：宿主用它造一份空文档，自己决定存到哪，再以新 id 挂载。
 // 默认场景（相机 + 原点默认角色）仍由包定义，宿主新建时调 createInitialDraft。

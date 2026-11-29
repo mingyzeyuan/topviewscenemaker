@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { useEffect, useRef, useState } from 'react'
 import { poseEditEligibleId, cameraPilotEligibleId } from '../../stores/nodeSelection'
 import { useDirector } from '../../bridge/DirectorContext'
@@ -18,6 +19,9 @@ import { useFramedAspect } from './hooks/useFramedAspect'
 import { useGizmoHoverTip } from './hooks/useGizmoHoverTip'
 import { useViewportInteractions } from './hooks/useViewportInteractions'
 import { GizmoHoverTip } from './GizmoHoverTip'
+import { DirectorViewportOverlay } from '../director/DirectorViewportOverlay'
+import { ProxyViewToggle } from '../director/ProxyViewToggle'
+import { useIsDirectorProject } from '../../bridge/useDirectorWorkspace'
 
 export function Viewport() {
   const t = useT()
@@ -41,6 +45,7 @@ export function Viewport() {
   const timelineVisible = useStore((s) => s.timelineVisible)
   const timelinePlayHint = useStore((s) => s.timelinePlayHintVisible)
   const film = useStore((s) => s.workspaceMode === 'film')
+  const directorProject = useIsDirectorProject()
   const [viewDirection, setViewDirection] = useState(() => stage.readEditorViewDirection?.() ?? null)
   const [compassRotation, setCompassRotation] = useState<AxisCompassRotation>(
     () => stage.readEditorCameraRotation(),
@@ -94,6 +99,7 @@ export function Viewport() {
   return (
     <div className={cx('t3d-viewport', aimPickingId && 't3d-viewport-look-at-picking')} data-tutorial-anchor="viewport">
       <canvas ref={ref} className="t3d-viewport-canvas" />
+      <DirectorViewportOverlay />
       <GizmoHoverTip tip={gizmoTip} tipRef={gizmoTipRef} />
       <NavigationHint hidden={film || followMode || pathDrawMode || Boolean(poseEditingId) || Boolean(aimPickingId) || Boolean(cameraPilotId)} />
       {aimPickingId ? (
@@ -293,6 +299,7 @@ export function Viewport() {
                 </button>
               </Tooltip>
             </div>
+            {directorProject ? <ProxyViewToggle /> : (
             <Tooltip label={t('viewport.drawPath')} side="top">
               <button
                 type="button"
@@ -306,6 +313,7 @@ export function Viewport() {
                 <IconPath />
               </button>
             </Tooltip>
+            )}
             <div className="t3d-timeline-hint-anchor" aria-live="polite">
               {timelinePlayHint ? <TimelinePlayHint /> : null}
               <Tooltip label={timelinePlayHint ? '' : t('viewport.timeline')} side="top">

@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { TopviewCanvasSendButton } from './TopviewCanvasSendButton'
 import { useTopviewCanvasAuth } from './hooks/useTopviewCanvasAuth'
 import { useTopviewCanvasSend } from './hooks/useTopviewCanvasSend'
@@ -13,7 +14,9 @@ import { useExportDialog } from './hooks/useExportDialog'
 
 export function ExportDialog({ onClose }: { onClose: () => void }) {
   const s = useExportDialog()
-  const canvasAuth = useTopviewCanvasAuth(s.adapter, s.supportsTopviewCanvas)
+  // Topview Director D-08: online items hidden (kept, not deleted, for cheap upstream merges)
+  const online = false && s.supportsTopviewCanvas
+  const canvasAuth = useTopviewCanvasAuth(s.adapter, online)
   const canvasSend = useTopviewCanvasSend(
     (canvas) => (s.list.length > 0 ? s.sendListToCanvas(canvas.id, s.list) : s.sendToCanvas(canvas.id, s.output)),
     { openWhenSent: true, onOpened: onClose },
@@ -48,12 +51,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           >
             {s.t('export.download')}
           </button>
-          {s.supportsTopviewCanvas ? (
+          {online ? (
             <button type="button" className="t3d-dialog-ghost t3d-export-add" disabled={s.exporting} onClick={s.addToList}>
               {s.t('export.addToList')}
             </button>
           ) : null}
-          {s.supportsTopviewCanvas ? (
+          {online ? (
             <TopviewCanvasSendButton
               adapter={s.adapter}
               auth={canvasAuth.auth}
@@ -65,7 +68,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               onSend={(canvas) => void canvasSend.start(canvas)}
               onUnauthorized={canvasAuth.markUnauthorized}
             />
-          ) : (
+          ) : online ? (
             <button
               type="button"
               className="t3d-dialog-solid"
@@ -74,7 +77,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             >
               {s.t('export.sendToCanvas')}
             </button>
-          )}
+          ) : null}
           {canvasSend.sending ? (
             <button type="button" className="t3d-dialog-ghost" onClick={s.abort}>
               {s.t('export.cancelSend')}
@@ -251,7 +254,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           {s.status ? <div className="t3d-dialog-status">{s.status}</div> : null}
         </div>
       </div>
-      {s.supportsTopviewCanvas && s.list.length > 0 ? (
+      {online && s.list.length > 0 ? (
         <div className="t3d-export-list">
           <div className="t3d-export-list-head">
             <span>{s.t('export.exportList')}</span>

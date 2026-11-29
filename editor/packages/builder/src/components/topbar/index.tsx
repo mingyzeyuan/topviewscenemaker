@@ -1,3 +1,4 @@
+// Modified in Topview Director (fork of Topview 3D Builder), 2026.
 import { localizeMessage } from '../../locale/messages'
 import { useDirector, useOverlayClose } from '../../bridge/DirectorContext'
 import { useT } from '../../locale'
@@ -6,6 +7,10 @@ import { cx } from '../common/cx'
 import { Tooltip } from '../common/Tooltip'
 import { StudioCloseButton } from '../overlay/StudioCloseButton'
 import { TutorialButton } from '../tutorial'
+import { GlobalUndo } from '../director/GlobalUndo'
+import { TemplateSaveButton } from '../director/TemplateSaveButton'
+import { ModelLibraryButton } from '../director/ModelLibraryButton'
+import { useIsDirectorProject } from '../../bridge/useDirectorWorkspace'
 import { AspectRatioSelect } from './AspectRatioSelect'
 import { ExportMenu } from './ExportMenu'
 import { LanguageSelect } from './LanguageSelect'
@@ -25,6 +30,7 @@ export function Topbar() {
   const saveError = useStore((s) => s.saveError)
   const saveErrorDetail = useStore((s) => s.saveErrorDetail)
   const workspaceMode = useStore((s) => s.workspaceMode)
+  const directorProject = useIsDirectorProject()
   const docName = readCustomDraftName(doc?.extra) ?? draftId
   const saveStatus = resolveSaveStatus({
     ready,
@@ -65,6 +71,7 @@ export function Topbar() {
         ) : null}
       </div>
       <div className="t3d-topbar-center">
+        <GlobalUndo />
         {doc ? (
           <AspectRatioSelect
             value={doc.content.aspectRatio}
@@ -75,7 +82,11 @@ export function Topbar() {
             onChange={(ratio) => useStore.getState().setAspectRatio(ratio)}
           />
         ) : null}
-        {workspaceMode !== 'film' ? <ExportMenu disabled={!ready} /> : null}
+        {/* Topview Director D-08: the upstream Export menu is hidden (not deleted) in director projects; Save as
+            template (CLI projects, not in Film, 09-04) takes its slot */}
+        {workspaceMode !== 'film' && !directorProject ? <ExportMenu disabled={!ready} /> : null}
+        <TemplateSaveButton variant="topbar" />
+        <ModelLibraryButton />
       </div>
       <div className="t3d-topbar-right">
         <LanguageSelect />

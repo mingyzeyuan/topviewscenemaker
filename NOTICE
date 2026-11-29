@@ -24,3 +24,8 @@ The editor UI bundles two fonts under the SIL Open Font License 1.1:
 
 Their licence texts are in editor/packages/builder/src/styles/fonts/ and, in
 the wheel, under topview_3d_cli/_runtime/director-cli/node_modules/@topview/3d-builder/dist/fonts/.
+
+Topview Director
+This distribution contains modifications made in 2026 for Topview Director, a fork of
+Scene3D / Topview 3D Builder. Modified files carry a header line saying so; files that cannot
+hold comments (JSON) are listed in FORK.md.
